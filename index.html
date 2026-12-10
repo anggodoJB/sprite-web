@@ -74,7 +74,7 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="ebbcbb7771";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="ae44eca067";</script>
 </head>
 <body>
 <header>
@@ -646,5 +646,6 @@ else show('vLogin');
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>(function(){var V=window.CV_VERSION,pend=null;function busy(){return !!document.querySelector('#vVisit:not(.hidden),#vPicDetail:not(.hidden),#zoom:not(.hidden)');}function go(){if(!pend||busy())return;try{if(sessionStorage.getItem('cvUpd')===pend)return;sessionStorage.setItem('cvUpd',pend);}catch(e){}location.reload();}function check(){if(!navigator.onLine)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v&&j.v!==V){pend=j.v;go();}}).catch(function(){});}setInterval(check,300000);setTimeout(check,15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});var m=document.querySelector('main');if(m&&window.MutationObserver)new MutationObserver(go).observe(m,{attributes:true,subtree:true,attributeFilter:['class']});})();</script>
 </body>
 </html>
