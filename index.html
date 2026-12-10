@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Canvassing Sprite 2027</title>
+<style>
+  :root { --g:#0a7a3a; --g2:#e7f5ec; --y:#f4c20d; --r:#c62828; --r2:#fdecea; --o:#b45f06; --o2:#fff3e0; --b:#1565c0; --b2:#e3f0fc; --tx:#1d2420; --mu:#5f6b64; --bd:#d6ddd8; --bg:#f4f6f5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--tx); font-size:16px; }
+  header { position:sticky; top:0; z-index:5; background:var(--g); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:10px; }
+  header .t { font-weight:700; flex:1; line-height:1.2; }
+  header .t small { display:block; font-weight:400; opacity:.85; font-size:12px; }
+  .pill { font-size:12px; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,.18); white-space:nowrap; }
+  .pill.off { background:var(--r); }
+  main { padding:12px; max-width:640px; margin:0 auto; }
+  .card { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:14px; margin-bottom:12px; }
+  h2 { font-size:18px; margin:0 0 10px; }
+  h3 { font-size:15px; margin:0 0 8px; display:flex; align-items:center; gap:8px; }
+  h3 .n { width:24px; height:24px; border-radius:50%; background:var(--bd); color:#fff; font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .ok h3 .n { background:var(--g); }
+  label { display:block; font-size:14px; color:var(--mu); margin:10px 0 4px; }
+  input, select, textarea { width:100%; font-size:16px; padding:11px 12px; border:1px solid var(--bd); border-radius:10px; background:#fff; color:var(--tx); }
+  textarea { min-height:70px; }
+  button { font-size:16px; border:0; border-radius:10px; padding:12px 14px; font-weight:600; cursor:pointer; }
+  .btn { background:var(--g); color:#fff; width:100%; }
+  .btn:disabled { background:#9fb5a8; }
+  .btn2 { background:#fff; color:var(--g); border:1px solid var(--g); }
+  .btn3 { background:var(--bg); color:var(--tx); border:1px solid var(--bd); }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .muted { color:var(--mu); font-size:13px; }
+  .err { color:var(--r); font-size:14px; margin-top:8px; }
+  .chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; }
+  .chip { flex:none; padding:7px 12px; border-radius:999px; border:1px solid var(--bd); background:#fff; font-size:14px; font-weight:500; }
+  .chip.on { background:var(--g); color:#fff; border-color:var(--g); }
+  .store { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:12px; margin-bottom:8px; }
+  .store .nm { font-weight:700; }
+  .store .ad { font-size:13px; color:var(--mu); margin:2px 0 8px; }
+  .store .acts { display:flex; gap:8px; }
+  .store .acts button { flex:1; padding:9px; font-size:14px; }
+  .badge { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--bg); color:var(--mu); margin-left:4px; vertical-align:middle; }
+  .b-ok { background:var(--g2); color:var(--g); } .b-no { background:var(--r2); color:var(--r); }
+  .b-wait { background:var(--o2); color:var(--o); } .b-lock { background:#eee; color:#555; } .b-me { background:var(--b2); color:var(--b); }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .opt { border:1px solid var(--bd); border-radius:10px; padding:12px 10px; background:#fff; font-size:15px; text-align:center; font-weight:500; }
+  .opt.on { border-color:var(--g); background:var(--g2); color:var(--g); font-weight:700; }
+  .shot { display:flex; align-items:center; gap:10px; border:1px dashed var(--bd); border-radius:10px; padding:8px; margin-top:8px; }
+  .shot img { width:64px; height:64px; object-fit:cover; border-radius:8px; background:var(--bg); flex:none; }
+  .shot .lb { flex:1; font-size:14px; }
+  .shot.done { border-style:solid; border-color:var(--g); }
+  .gps { font-size:14px; padding:8px 10px; border-radius:8px; background:var(--bg); }
+  .gps.good { background:var(--g2); color:var(--g); } .gps.bad { background:var(--o2); color:var(--o); }
+  .banner { padding:10px 12px; border-radius:10px; font-size:14px; margin-bottom:10px; }
+  .banner.warn { background:var(--o2); color:var(--o); } .banner.info { background:var(--b2); color:var(--b); } .banner.bad { background:var(--r2); color:var(--r); }
+  .hidden { display:none !important; }
+  .center { text-align:center; }
+  .big { font-size:48px; }
+  .q { font-size:13px; padding:8px 10px; border-radius:8px; background:var(--r2); color:var(--r); margin-top:6px; }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; z-index:9; max-width:90%; }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a7a3a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="cf1419e1ee";</script>
+</head>
+<body>
+<header>
+  <div class="t">Canvassing Sprite 2027<small id="hdrUser"></small></div>
+  <span id="netPill" class="pill">Online</span>
+  <span id="qPill" class="pill hidden"></span>
+</header>
+<main>
+
+<!-- LOGIN -->
+<section id="vLogin" class="hidden">
+  <div class="card">
+    <h2>Masuk</h2>
+    <label for="inKode">Kode canvasser</label>
+    <input id="inKode" autocapitalize="characters" autocomplete="username">
+    <label for="inPin">PIN</label>
+    <input id="inPin" type="password" inputmode="numeric" autocomplete="current-password">
+    <div style="height:14px"></div>
+    <button class="btn" id="btnLogin">Masuk</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+  <p class="muted center">Lupa PIN atau akun belum ada? Hubungi PIC area Anda.</p>
+</section>
+
+<!-- DAFTAR TOKO -->
+<section id="vList" class="hidden">
+  <div id="rejectBox"></div>
+  <div class="card">
+    <div class="row">
+      <div id="oprWrap"><label for="selOpr">Area</label><select id="selOpr"></select></div>
+      <div><label for="selKota">Kota</label><select id="selKota"></select></div>
+    </div>
+    <label for="inCari">Cari nama / ID toko</label>
+    <input id="inCari" type="search" placeholder="mis. Barokah atau 7674988">
+    <div style="height:10px"></div>
+    <div class="chips" id="chips"></div>
+    <div class="muted" id="listInfo" style="margin-top:8px"></div>
+  </div>
+  <div id="storeList"></div>
+  <button class="btn3 hidden" id="btnMore" style="width:100%">Tampilkan lebih banyak</button>
+  <div style="height:16px"></div>
+  <div class="row">
+    <button class="btn3" id="btnRefresh">Muat ulang data</button>
+    <button class="btn3" id="btnLogout">Keluar</button>
+  </div>
+</section>
+
+<!-- KUNJUNGAN -->
+<section id="vVisit" class="hidden">
+  <button class="btn3" id="btnBack" style="margin-bottom:10px">‹ Kembali ke daftar</button>
+  <div class="card">
+    <h2 id="vsName"></h2>
+    <div class="muted" id="vsAddr"></div>
+    <div style="height:10px"></div>
+    <button class="btn2" id="btnNav" style="width:100%">Buka Google Maps (navigasi)</button>
+  </div>
+
+  <div class="card" id="secGps">
+    <h3><span class="n">1</span>Lokasi & selfie di depan toko</h3>
+    <div class="gps" id="gpsInfo">Mencari sinyal GPS…</div>
+    <div id="shotSelfie"></div>
+  </div>
+
+  <div class="card" id="secStatus">
+    <h3><span class="n">2</span>Status toko</h3>
+    <div class="opts" id="optStatusToko"></div>
+  </div>
+
+  <div class="card hidden" id="secFoto">
+    <h3><span class="n">3</span>Foto toko</h3>
+    <div class="muted" id="fotoHint"></div>
+    <div id="shotDepan"></div><div id="shotKanan"></div><div id="shotKiri"></div>
+  </div>
+
+  <div class="card hidden" id="secJoin">
+    <h3><span class="n">4</span>Hasil penawaran</h3>
+    <div class="opts" id="optJoin"></div>
+
+    <div id="boxBersedia" class="hidden">
+      <label for="inLebar">Lebar depan toko (meter)</label>
+      <input id="inLebar" type="number" inputmode="decimal" step="0.1" min="0" placeholder="mis. 3.5">
+      <div id="lebarWarn" class="banner warn hidden" style="margin-top:8px"></div>
+      <label for="inBanner">Nama toko yang dicetak di spanduk</label>
+      <input id="inBanner" maxlength="60">
+      <label style="display:flex;gap:8px;align-items:flex-start;color:var(--tx)"><input type="checkbox" id="cbBanner" style="width:auto;margin-top:3px">Nama di atas sudah dibaca & disetujui pemilik toko</label>
+      <label for="inPemilik">Nama pemilik</label>
+      <input id="inPemilik" maxlength="80" autocomplete="off">
+      <label for="inHp">No. HP pemilik</label>
+      <input id="inHp" type="tel" inputmode="tel" maxlength="16" placeholder="08…">
+      <div id="shotSurat"></div>
+    </div>
+
+    <div id="boxTidak" class="hidden">
+      <label for="selAlasan">Alasan tidak bersedia</label>
+      <select id="selAlasan"></select>
+    </div>
+
+    <div id="boxRevisit" class="hidden">
+      <label for="inRevisit">Tanggal kunjungan ulang</label>
+      <input id="inRevisit" type="date">
+    </div>
+  </div>
+
+  <div class="card hidden" id="secRevisitTutup">
+    <h3><span class="n">4</span>Kunjungan ulang</h3>
+    <label for="inRevisit2">Tanggal kunjungan ulang</label>
+    <input id="inRevisit2" type="date">
+  </div>
+
+  <div class="card hidden" id="secNote">
+    <label for="inNote" style="margin-top:0">Catatan <span id="noteReq"></span></label>
+    <textarea id="inNote" maxlength="500"></textarea>
+  </div>
+
+  <div class="err" id="visitErr"></div>
+  <button class="btn" id="btnSubmit" disabled>Simpan kunjungan</button>
+  <p class="muted center">Data tersimpan di HP dan dikirim otomatis saat ada sinyal.</p>
+</section>
+
+<!-- SELESAI -->
+<section id="vDone" class="hidden">
+  <div class="card center">
+    <div class="big">✓</div>
+    <h2 id="doneTitle">Kunjungan tersimpan</h2>
+    <p class="muted" id="doneMsg"></p>
+    <button class="btn" id="btnDone">Kembali ke daftar toko</button>
+  </div>
+</section>
+
+</main>
+<input type="file" id="camInput" accept="image/*" class="hidden">
+<div id="toast" class="hidden"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var S = { token:null, me:null, stores:[], lists:{}, cfg:{}, pos:null, filter:'semua', shown:60, visit:null, syncing:false };
+var LS_SESSION='cv_session', LS_STORES='cv_stores';
+
+/* ---------- util ---------- */
+var API_URL=window.CV_API_URL||''; // diisi saat aplikasi di-host di luar Google (sprite.jayabhaya.co.id)
+function gs(fn){ var args=[].slice.call(arguments,1);
+  if(!API_URL) return new Promise(function(res,rej){ google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null,args); });
+  return fetch(API_URL,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+    .then(function(r){ if(!r.ok) throw new Error('Server tidak menjawab ('+r.status+')'); return r.json(); })
+    .then(function(j){ if(!j.ok) throw new Error(j.error); return j.result; }); }
+function errCode(e){ var m=String((e&&e.message)||e||''); var k=m.match(/^(?:Error:\s*)?([A-Z_]+):/); return k?k[1]:'JARINGAN'; }
+function errMsg(e){ var m=String((e&&e.message)||e||''); return m.replace(/^Error:\s*/,'').replace(/^[A-Z_]+:\s*/,''); }
+var PERMANENT={VALIDASI:1,TOKO_SUDAH_DIKLAIM:1,KONFIGURASI:1};
+function toast(t){ var el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.add('hidden');},3500); }
+function show(v){ ['vLogin','vList','vVisit','vDone'].forEach(function(x){ $(x).classList.toggle('hidden',x!==v); }); window.scrollTo(0,0); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function dist(a,b,c,d){ var R=6371000,p=Math.PI/180; var x=Math.pow(Math.sin((c-a)*p/2),2)+Math.cos(a*p)*Math.cos(c*p)*Math.pow(Math.sin((d-b)*p/2),2); return 2*R*Math.asin(Math.sqrt(x)); }
+function fmtDist(m){ return m==null?'':(m<1000? Math.round(m)+' m' : (m/1000).toFixed(m<10000?1:0)+' km'); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function todayISO(off){ var d=new Date(Date.now()+(off||0)*864e5); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+/* ---------- IndexedDB antrean ---------- */
+var DB=null;
+function db(){ if(DB) return Promise.resolve(DB);
+  return new Promise(function(res,rej){ var r=indexedDB.open('canvassing',1);
+    r.onupgradeneeded=function(){ r.result.createObjectStore('queue',{keyPath:'visitId'}); };
+    r.onsuccess=function(){ DB=r.result; res(DB); }; r.onerror=function(){ rej(r.error); }; }); }
+function qAll(){ return db().then(function(d){ return new Promise(function(res,rej){ var r=d.transaction('queue').objectStore('queue').getAll(); r.onsuccess=function(){res(r.result||[]);}; r.onerror=function(){rej(r.error);}; }); }); }
+function qPut(x){ return db().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction('queue','readwrite'); t.objectStore('queue').put(x); t.oncomplete=function(){res();}; t.onerror=function(){rej(t.error);}; }); }); }
+function qDel(id){ return db().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction('queue','readwrite'); t.objectStore('queue').delete(id); t.oncomplete=function(){res();}; t.onerror=function(){rej(t.error);}; }); }); }
+
+/* ---------- status jaringan & antrean ---------- */
+function updNet(){ var on=navigator.onLine; $('netPill').textContent=on?'Online':'Offline'; $('netPill').classList.toggle('off',!on); }
+function updQueue(){ return qAll().then(function(all){
+  var mine=all.filter(function(x){ return S.me && x.kode===S.me.kode; });
+  var pend=mine.filter(function(x){ return x.state!=='rejected'; }).length;
+  $('qPill').textContent='Belum terkirim: '+pend; $('qPill').classList.toggle('hidden',!pend);
+  var rej=mine.filter(function(x){ return x.state==='rejected'; });
+  $('rejectBox').innerHTML=rej.map(function(x){ return '<div class="banner bad"><b>'+esc(x.storeName)+'</b> tidak tersimpan: '+esc(x.error)+
+    ' <button class="btn3" style="padding:4px 10px;font-size:13px;margin-left:6px" data-del="'+esc(x.visitId)+'">Hapus</button></div>'; }).join('');
+  return mine; }); }
+$('rejectBox').addEventListener('click',function(e){ var id=e.target.getAttribute('data-del'); if(id) qDel(id).then(updQueue); });
+
+/* ---------- login ---------- */
+function loadSession(){ try{ return JSON.parse(localStorage.getItem(LS_SESSION)||'null'); }catch(e){ return null; } }
+$('btnLogin').onclick=function(){
+  var k=$('inKode').value.trim(), p=$('inPin').value.trim();
+  if(!k||!p){ $('loginErr').textContent='Isi kode dan PIN'; return; }
+  $('btnLogin').disabled=true; $('loginErr').textContent='';
+  gs('apiLogin',k,p).then(function(r){
+    localStorage.setItem(LS_SESSION,JSON.stringify(r)); S.token=r.token; S.me=r; $('inPin').value=''; locate();
+    return loadStores(true);
+  }).catch(function(e){ $('loginErr').textContent=errCode(e)==='JARINGAN'?'Tidak ada koneksi. Login butuh internet.':errMsg(e); })
+  .then(function(){ $('btnLogin').disabled=false; });
+};
+$('btnLogout').onclick=function(){
+  qAll().then(function(all){ var n=all.filter(function(x){return S.me&&x.kode===S.me.kode&&x.state!=='rejected';}).length;
+    if(n && !confirm(n+' kunjungan belum terkirim. Data tetap tersimpan di HP ini dan terkirim setelah Anda login lagi. Keluar?')) return;
+    localStorage.removeItem(LS_SESSION); localStorage.removeItem(LS_STORES); S.token=null; S.me=null; $('hdrUser').textContent=''; show('vLogin'); updQueue(); });
+};
+function sessionExpired(){ localStorage.removeItem(LS_SESSION); S.token=null; show('vLogin'); $('loginErr').textContent='Sesi berakhir. Silakan masuk lagi (data yang belum terkirim tetap aman).'; }
+
+/* ---------- data toko ---------- */
+function loadStores(force){
+  var cached=null; try{ cached=JSON.parse(localStorage.getItem(LS_STORES)||'null'); }catch(e){}
+  if(cached && cached.kode===S.me.kode && !force){ applyStores(cached.data); }
+  if(!navigator.onLine){ if(!cached){ toast('Offline: daftar toko belum pernah dimuat'); } return Promise.resolve(); }
+  return gs('apiGetStores',S.token).then(function(d){
+    try{ localStorage.setItem(LS_STORES,JSON.stringify({kode:S.me.kode,data:d})); }catch(e){}
+    applyStores(d); syncQueue();
+  }).catch(function(e){ var c=errCode(e); if(c==='SESI_HABIS'||c==='AKUN_NONAKTIF'){ sessionExpired(); $('loginErr').textContent=errMsg(e);} else if(cached) toast('Gagal memuat data terbaru, memakai data tersimpan'); else toast(errMsg(e)); });
+}
+function applyStores(d){
+  S.stores=d.stores; S.lists=d.lists; S.cfg=d.cfg; S.me.nama=d.me.nama;
+  $('hdrUser').textContent=d.me.nama+' · '+d.me.kode;
+  var oprs=[]; S.stores.forEach(function(s){ if(oprs.indexOf(s.o)<0) oprs.push(s.o); }); oprs.sort();
+  $('oprWrap').classList.toggle('hidden',oprs.length<2);
+  var curO=$('selOpr').value; $('selOpr').innerHTML='<option value="">Semua area</option>'+oprs.map(function(o){return '<option>'+esc(o)+'</option>';}).join('');
+  if(oprs.indexOf(curO)>=0) $('selOpr').value=curO;
+  fillKota(); qAll().then(function(all){ applyPending(all); renderList(); updQueue(); });
+  if(!$('vLogin').classList.contains('hidden')) show('vList');
+}
+function applyPending(all){ // tampilkan hasil yang masih di antrean
+  all.forEach(function(x){ if(x.kode!==S.me.kode||x.state==='rejected') return;
+    var s=S.stores.find(function(t){return t.id===x.storeId;}); if(s){ s.st=x.payload.statusToko; s.sj=x.payload.statusJoin; s.by=S.me.kode; s.byN=''; s.pending=true; } }); }
+function fillKota(){
+  var o=$('selOpr').value, cur=$('selKota').value, ks={};
+  S.stores.forEach(function(s){ if(!o||s.o===o) ks[s.k]=(ks[s.k]||0)+1; });
+  var keys=Object.keys(ks).sort();
+  $('selKota').innerHTML='<option value="">Semua kota</option>'+keys.map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+' ('+ks[k]+')</option>';}).join('');
+  if(keys.indexOf(cur)>=0) $('selKota').value=cur;
+}
+var FILTERS=[['semua','Semua'],['belum','Belum dikunjungi'],['menunggu','Menunggu konfirmasi'],['saya','Bersedia (saya)'],['tidak','Tidak bersedia / tutup']];
+$('chips').innerHTML=FILTERS.map(function(f){return '<button class="chip" data-f="'+f[0]+'">'+f[1]+'</button>';}).join('');
+$('chips').addEventListener('click',function(e){ var f=e.target.getAttribute('data-f'); if(!f) return; S.filter=f; S.shown=60; renderList(); });
+$('selOpr').onchange=function(){ fillKota(); S.shown=60; renderList(); };
+$('selKota').onchange=function(){ S.shown=60; renderList(); };
+$('inCari').oninput=function(){ S.shown=60; renderList(); };
+$('btnMore').onclick=function(){ S.shown+=60; renderList(); };
+$('btnRefresh').onclick=function(){ locate(); loadStores(true).then(function(){ toast('Data diperbarui'); }); };
+
+function badge(s){ var L=S.cfg.L||{};
+  if(s.sj===L.bersedia && s.byN) return '<span class="badge b-lock">Sudah diambil '+esc(s.byN)+'</span>';
+  if(s.sj===L.bersedia) return '<span class="badge b-me">Bersedia'+(s.pending?' · belum terkirim':'')+'</span>';
+  if(s.sj===L.menunggu) return '<span class="badge b-wait">Menunggu'+(s.rv?' · '+esc(s.rv):'')+'</span>';
+  if(s.sj===L.tidakBersedia) return '<span class="badge b-no">Tidak bersedia</span>';
+  if(s.st) return '<span class="badge b-no">'+esc(s.st)+'</span>';
+  return '<span class="badge">Belum</span>'; }
+function matchFilter(s){ var L=S.cfg.L||{};
+  switch(S.filter){
+    case 'belum': return !s.st;
+    case 'menunggu': return s.sj===L.menunggu;
+    case 'saya': return s.sj===L.bersedia && !s.byN;
+    case 'tidak': return s.sj===L.tidakBersedia || (s.st && s.st!==L.buka && s.sj!==L.menunggu);
+    default: return true; } }
+function renderList(){
+  [].forEach.call($('chips').children,function(c){ c.classList.toggle('on',c.getAttribute('data-f')===S.filter); });
+  var o=$('selOpr').value, k=$('selKota').value, q=$('inCari').value.trim().toUpperCase();
+  var list=S.stores.filter(function(s){ return (!o||s.o===o)&&(!k||s.k===k)&&(!q||s.n.toUpperCase().indexOf(q)>=0||s.id.indexOf(q)===0)&&matchFilter(s); });
+  if(S.pos) list.forEach(function(s){ s.d=isNaN(s.la)?null:dist(S.pos.lat,S.pos.lng,s.la,s.lo); });
+  list.sort(function(a,b){ return S.pos ? ((a.d==null?1e12:a.d)-(b.d==null?1e12:b.d)) : a.n.localeCompare(b.n); });
+  $('listInfo').textContent=list.length+' toko'+(S.pos?' · diurutkan dari yang terdekat':' · aktifkan GPS untuk urutan terdekat');
+  $('storeList').innerHTML=list.slice(0,S.shown).map(function(s){
+    var locked=s.sj===(S.cfg.L||{}).bersedia && s.byN;
+    return '<div class="store"><div class="nm">'+esc(s.n)+badge(s)+'</div>'+
+      '<div class="ad">'+esc(s.id)+' · '+esc(s.a)+', '+esc(s.c)+(S.pos&&s.d!=null?' · <b>'+fmtDist(s.d)+'</b>':'')+'</div>'+
+      '<div class="acts"><button class="btn3" data-nav="'+esc(s.id)+'">Navigasi</button>'+
+      (locked?'':'<button class="btn" data-visit="'+esc(s.id)+'">Kunjungi</button>')+'</div></div>'; }).join('') ||
+      '<div class="card muted center">Tidak ada toko untuk filter ini.</div>';
+  $('btnMore').classList.toggle('hidden',list.length<=S.shown);
+}
+$('storeList').addEventListener('click',function(e){
+  var n=e.target.getAttribute('data-nav'), v=e.target.getAttribute('data-visit');
+  if(n) openMaps(S.stores.find(function(s){return s.id===n;}));
+  if(v) startVisit(S.stores.find(function(s){return s.id===v;}));
+});
+function openMaps(s){ if(!s||isNaN(s.la)) return toast('Koordinat toko tidak ada');
+  window.open('https://www.google.com/maps/dir/?api=1&destination='+s.la+','+s.lo,'_blank'); }
+
+/* ---------- GPS ---------- */
+function locate(){ if(!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(function(p){ S.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}; if(!$('vList').classList.contains('hidden')) renderList(); },
+    function(){}, {enableHighAccuracy:true,timeout:20000,maximumAge:120000}); }
+var watchId=null;
+function startWatch(){ stopWatch(); if(!navigator.geolocation){ gpsUi('HP ini tidak mendukung GPS','bad'); return; }
+  watchId=navigator.geolocation.watchPosition(function(p){
+    var v=S.visit; if(!v) return; var c=p.coords;
+    if(!v.gps || c.accuracy<=v.gps.acc || Date.now()-v.gps.ts>30000) v.gps={lat:c.latitude,lng:c.longitude,acc:Math.round(c.accuracy),ts:Date.now()};
+    renderGps(); validate();
+  },function(err){ gpsUi(err.code===1?'Izin lokasi ditolak. Aktifkan lokasi untuk browser ini lalu muat ulang halaman.':'GPS belum didapat, pastikan lokasi HP aktif ('+err.message+')','bad'); },
+  {enableHighAccuracy:true,timeout:60000,maximumAge:0}); }
+function stopWatch(){ if(watchId!=null){ navigator.geolocation.clearWatch(watchId); watchId=null; } }
+function gpsUi(t,cls){ var el=$('gpsInfo'); el.textContent=t; el.className='gps '+(cls||''); }
+function renderGps(){ var v=S.visit, g=v.gps, s=v.store; if(!g) return;
+  var d=isNaN(s.la)?null:Math.round(dist(g.lat,g.lng,s.la,s.lo)); v.jarak=d;
+  var bad=(d!=null&&d>S.cfg.maxJarak)||g.acc>S.cfg.maxAkurasi;
+  gpsUi('Akurasi ±'+g.acc+' m'+(d!=null?' · jarak ke titik toko '+fmtDist(d):'')+(bad?' — di luar batas, akan dicek PIC':' ✓'), bad?'bad':'good'); }
+
+/* ---------- kamera & foto ---------- */
+var camTarget=null;
+function shotSlot(id,kind,label,front){
+  $(id).innerHTML='<div class="shot" id="sl_'+kind+'"><img alt=""><div class="lb">'+esc(label)+'<div class="muted" id="st_'+kind+'">Belum diambil</div></div>'+
+    '<button class="btn2" data-cam="'+kind+'" data-front="'+(front?1:0)+'">Ambil foto</button></div>'; }
+document.addEventListener('click',function(e){ var k=e.target.getAttribute&&e.target.getAttribute('data-cam'); if(!k) return;
+  if(!S.visit) return;
+  if(k==='selfie' && !S.visit.gps){ toast('Tunggu sampai GPS didapat (di luar ruangan lebih cepat)'); return; }
+  if(k!=='selfie' && !S.visit.photos.selfie){ toast('Ambil selfie dulu'); return; }
+  camTarget=k; var inp=$('camInput'); inp.value=''; inp.setAttribute('capture',e.target.getAttribute('data-front')==='1'?'user':'environment'); inp.click(); });
+$('camInput').onchange=function(){ var f=this.files&&this.files[0], kind=camTarget; if(!f||!kind||!S.visit) return;
+  $('st_'+kind).textContent='Memproses…';
+  processPhoto(f,kind).then(function(ph){ S.visit.photos[kind]=ph; var sl=$('sl_'+kind); sl.classList.add('done'); sl.querySelector('img').src=ph.data;
+    $('st_'+kind).textContent='✓ '+Math.round(ph.data.length*0.75/1024)+' KB'+(ph.ageSec>S.cfg.maxUmurFotoMenit*60?' · foto lama, akan dicek PIC':'');
+    if(kind==='selfie') $('secGps').classList.add('ok'); validate(); })
+  .catch(function(e){ $('st_'+kind).textContent='Gagal: '+(e.message||e); }); };
+function processPhoto(file,kind){
+  var ageSec=Math.max(0,Math.round((Date.now()-file.lastModified)/1000));
+  var hashP=(window.crypto&&crypto.subtle)? file.arrayBuffer().then(function(b){return crypto.subtle.digest('SHA-256',b);}).then(function(h){
+    return Array.from(new Uint8Array(h)).slice(0,12).map(function(x){return x.toString(16).padStart(2,'0');}).join(''); }).catch(function(){return '';}) : Promise.resolve('');
+  var imgP=new Promise(function(res,rej){ var url=URL.createObjectURL(file), img=new Image(); img.onload=function(){ res(img); }; img.onerror=function(){ rej(new Error('file bukan gambar')); }; img.src=url; });
+  return Promise.all([imgP,hashP]).then(function(r){ var img=r[0];
+    var max=1280, w=img.naturalWidth, h=img.naturalHeight, sc=Math.min(1,max/Math.max(w,h));
+    var cv=document.createElement('canvas'); cv.width=Math.round(w*sc); cv.height=Math.round(h*sc);
+    var ctx=cv.getContext('2d'); ctx.drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(img.src);
+    var v=S.visit, g=v.gps, now=new Date();
+    var lines=[v.store.id+' · '+v.store.n, (g?g.lat.toFixed(6)+', '+g.lng.toFixed(6)+' (±'+g.acc+'m)':'GPS belum ada'),
+      now.toLocaleString('id-ID')+' · '+S.me.kode+' · '+kind];
+    var fs=Math.max(14,Math.round(cv.width/42)), pad=Math.round(fs*0.5), bh=lines.length*(fs+4)+pad*2;
+    ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(0,cv.height-bh,cv.width,bh);
+    ctx.fillStyle='#fff'; ctx.font='600 '+fs+'px sans-serif'; ctx.textBaseline='top';
+    lines.forEach(function(t,i){ ctx.fillText(t,pad,cv.height-bh+pad+i*(fs+4)); });
+    var q=0.72, data=cv.toDataURL('image/jpeg',q);
+    while(data.length>600000 && q>0.4){ q-=0.1; data=cv.toDataURL('image/jpeg',q); }
+    return {data:data,hash:r[1],ageSec:ageSec,takenAt:Date.now()}; }); }
+
+/* ---------- form kunjungan ---------- */
+function opts(el,list,val,onPick){ $(el).innerHTML=list.map(function(x){return '<button class="opt'+(x===val?' on':'')+'" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join('');
+  $(el).onclick=function(e){ var x=e.target.getAttribute('data-v'); if(x==null) return; onPick(x); }; }
+function startVisit(s){
+  if(!s) return;
+  S.visit={store:s,visitId:S.me.kode+'-'+uid(),startedAt:Date.now(),gps:null,photos:{},statusToko:'',statusJoin:''};
+  $('vsName').textContent=s.n; $('vsAddr').textContent=s.id+' · '+s.a+', '+s.c;
+  ['inLebar','inPemilik','inHp','inNote','inRevisit','inRevisit2'].forEach(function(i){ $(i).value=''; });
+  $('inBanner').value=s.n; $('cbBanner').checked=false; $('visitErr').textContent=''; $('secGps').classList.remove('ok');
+  ['inRevisit','inRevisit2'].forEach(function(i){ $(i).min=todayISO(1); });
+  gpsUi('Mencari sinyal GPS…','');
+  shotSlot('shotSelfie','selfie','Selfie di depan toko (papan nama terlihat)',true);
+  shotSlot('shotDepan','depan','Tampak depan',false); shotSlot('shotKanan','kanan','Serong samping kanan',false); shotSlot('shotKiri','kiri','Serong samping kiri',false);
+  shotSlot('shotSurat','surat','Foto surat kesediaan (tanda tangan terlihat)',false);
+  var sel=$('selAlasan'); sel.innerHTML='<option value="">— pilih alasan —</option>'+(S.lists.Alasan_Tidak_Bersedia||[]).map(function(a){return '<option>'+esc(a)+'</option>';}).join('');
+  pickStatus(''); show('vVisit'); startWatch();
+}
+function pickStatus(x){ var v=S.visit, L=S.cfg.L; v.statusToko=x;
+  opts('optStatusToko',S.lists.Status_Toko||[],x,pickStatus);
+  var buka=x===L.buka, tutupSem=x===L.tutupSementara;
+  $('secFoto').classList.toggle('hidden',!x);
+  $('fotoHint').textContent=buka?'Wajib 3 foto: depan, serong kanan, serong kiri.':'Cukup 1 foto lokasi / bangunan.';
+  $('shotKanan').classList.toggle('hidden',!buka); $('shotKiri').classList.toggle('hidden',!buka);
+  $('secJoin').classList.toggle('hidden',!buka); $('secRevisitTutup').classList.toggle('hidden',!tutupSem);
+  $('secNote').classList.toggle('hidden',!x);
+  if(!buka) pickJoin(''); else pickJoin(v.statusJoin);
+  $('secStatus').classList.toggle('ok',!!x); validate(); }
+function pickJoin(x){ var v=S.visit, L=S.cfg.L; v.statusJoin=x;
+  opts('optJoin',S.lists.Status_Join||[],x,pickJoin);
+  $('boxBersedia').classList.toggle('hidden',x!==L.bersedia); $('boxTidak').classList.toggle('hidden',x!==L.tidakBersedia); $('boxRevisit').classList.toggle('hidden',x!==L.menunggu);
+  validate(); }
+$('inLebar').oninput=function(){ var L=S.cfg.L, w=parseFloat(this.value.replace(',','.'));
+  var low=w>0 && w<S.cfg.lebarMin; $('lebarWarn').classList.toggle('hidden',!low);
+  if(low){ $('lebarWarn').innerHTML='Lebar di bawah '+S.cfg.lebarMin+' m: spanduk tidak bisa dipasang. <button class="btn2" style="padding:6px 10px;font-size:13px;margin-top:6px" id="btnToTidak">Ubah jadi Tidak Bersedia</button>';
+    $('btnToTidak').onclick=function(){ pickJoin(L.tidakBersedia); $('selAlasan').value=L.alasanLebar; validate(); }; }
+  validate(); };
+['inBanner','inPemilik','inHp','inNote','inRevisit','inRevisit2','selAlasan','cbBanner'].forEach(function(i){ $(i).addEventListener('input',validate); $(i).addEventListener('change',validate); });
+
+function collect(){ var v=S.visit, L=S.cfg.L, miss=[];
+  if(!v.gps) miss.push('GPS'); if(!v.photos.selfie) miss.push('selfie'); if(!v.statusToko) miss.push('status toko');
+  if(v.statusToko && !v.photos.depan) miss.push('foto depan');
+  var buka=v.statusToko===L.buka, p={visitId:v.visitId,storeId:v.store.id,statusToko:v.statusToko,statusJoin:'',note:$('inNote').value.trim()};
+  if(buka){ if(!v.photos.kanan) miss.push('foto serong kanan'); if(!v.photos.kiri) miss.push('foto serong kiri');
+    if(!v.statusJoin) miss.push('hasil penawaran'); p.statusJoin=v.statusJoin;
+    if(v.statusJoin===L.bersedia){ var w=parseFloat($('inLebar').value.replace(',','.'));
+      if(!(w>0)) miss.push('lebar toko'); else if(w<S.cfg.lebarMin) miss.push('lebar toko di bawah '+S.cfg.lebarMin+' m');
+      p.lebar=w; p.namaBanner=$('inBanner').value.trim(); p.namaPemilik=$('inPemilik').value.trim(); p.hpPemilik=$('inHp').value.replace(/[^0-9+]/g,'');
+      if(!p.namaBanner) miss.push('nama spanduk'); if(!$('cbBanner').checked) miss.push('persetujuan nama spanduk');
+      if(!p.namaPemilik) miss.push('nama pemilik'); if(p.hpPemilik.length<9) miss.push('HP pemilik'); if(!v.photos.surat) miss.push('foto surat'); }
+    if(v.statusJoin===L.tidakBersedia){ p.alasan=$('selAlasan').value; if(!p.alasan) miss.push('alasan');
+      if(p.alasan===L.alasanLainnya && !p.note) miss.push('catatan');
+      var w2=parseFloat($('inLebar').value.replace(',','.')); if(w2>0) p.lebar=w2; }
+    if(v.statusJoin===L.menunggu){ p.revisit=$('inRevisit').value; if(!p.revisit) miss.push('tanggal revisit'); } }
+  if(v.statusToko===L.tutupSementara){ p.revisit=$('inRevisit2').value; if(!p.revisit) miss.push('tanggal revisit'); }
+  $('noteReq').textContent=(p.alasan&&p.alasan===L.alasanLainnya)?'(wajib)':'(opsional)';
+  return {p:p,miss:miss}; }
+function validate(){ if(!S.visit) return; var r=collect(), v=S.visit, L=S.cfg.L, m=r.miss.join('|');
+  $('secFoto').classList.toggle('ok',!!v.photos.depan&&(v.statusToko!==L.buka||(!!v.photos.kanan&&!!v.photos.kiri)));
+  $('secJoin').classList.toggle('ok',!!v.statusJoin&&!/lebar|spanduk|pemilik|surat|alasan|revisit|catatan/.test(m)); $('btnSubmit').disabled=r.miss.length>0;
+  $('visitErr').textContent=r.miss.length?'Belum lengkap: '+r.miss.join(', '):''; $('visitErr').style.color=r.miss.length?'var(--mu)':''; }
+
+$('btnSubmit').onclick=function(){ var v=S.visit, r=collect(); if(r.miss.length) return;
+  $('btnSubmit').disabled=true;
+  var p=r.p; p.gps=v.gps; p.capturedAt=v.photos.selfie.takenAt; p.device=navigator.userAgent.slice(0,180);
+  var item={visitId:v.visitId,kode:S.me.kode,storeId:v.store.id,storeName:v.store.n,opr:v.store.o,kota:v.store.k,payload:p,photos:{},uploaded:{},state:'pending',created:Date.now()};
+  Object.keys(v.photos).forEach(function(k){ if(k==='surat'&&p.statusJoin!==S.cfg.L.bersedia) return; if((k==='kanan'||k==='kiri')&&v.statusToko!==S.cfg.L.buka) return;
+    item.photos[k]={data:v.photos[k].data,hash:v.photos[k].hash,ageSec:v.photos[k].ageSec}; });
+  qPut(item).then(function(){ stopWatch();
+    var s=v.store; s.st=p.statusToko; s.sj=p.statusJoin; s.pending=true; s.byN='';
+    S.visit=null; $('doneTitle').textContent='Kunjungan tersimpan';
+    $('doneMsg').textContent=navigator.onLine?'Sedang dikirim ke server…':'Anda sedang offline. Data dikirim otomatis saat ada sinyal — jangan hapus data browser.';
+    show('vDone'); updQueue(); syncQueue(); })
+  .catch(function(e){ $('btnSubmit').disabled=false; $('visitErr').textContent='Gagal menyimpan di HP: '+(e.message||e); }); };
+$('btnBack').onclick=function(){ if(S.visit && Object.keys(S.visit.photos).length && !confirm('Foto yang sudah diambil akan hilang. Kembali?')) return; stopWatch(); S.visit=null; show('vList'); renderList(); };
+$('btnNav').onclick=function(){ openMaps(S.visit&&S.visit.store); };
+$('btnDone').onclick=function(){ show('vList'); renderList(); };
+
+/* ---------- sinkronisasi ---------- */
+function syncQueue(){
+  if(S.syncing||!navigator.onLine||!S.token) return Promise.resolve();
+  S.syncing=true;
+  return qAll().then(function(all){
+    var items=all.filter(function(x){ return x.kode===S.me.kode && x.state!=='rejected'; }).sort(function(a,b){return a.created-b.created;});
+    return items.reduce(function(chain,it){ return chain.then(function(){ return sendItem(it); }); },Promise.resolve());
+  }).catch(function(e){ var c=errCode(e); if(c==='SESI_HABIS'||c==='AKUN_NONAKTIF') sessionExpired(); })
+  .then(function(){ S.syncing=false; updQueue(); }); }
+function sendItem(it){
+  var kinds=Object.keys(it.photos).filter(function(k){ return !it.uploaded[k]; });
+  return kinds.reduce(function(ch,k){ return ch.then(function(){
+      return gs('apiUploadPhoto',S.token,it.visitId,it.storeId,it.opr,it.kota,k,it.photos[k].data).then(function(r){
+        it.uploaded[k]=r.url; it.photos[k].data=null; return qPut(it); }); }); },Promise.resolve())
+  .then(function(){ var p=JSON.parse(JSON.stringify(it.payload)); p.photos={};
+    Object.keys(it.photos).forEach(function(k){ p.photos[k]={url:it.uploaded[k],hash:it.photos[k].hash,ageSec:it.photos[k].ageSec}; });
+    return gs('apiSubmitVisit',S.token,p); })
+  .then(function(res){ return qDel(it.visitId).then(function(){
+      var s=S.stores.find(function(t){return t.id===it.storeId;}); if(s){ s.pending=false; s.st=res.statusToko||s.st; s.sj=(res.statusJoin!==undefined?res.statusJoin:it.payload.statusJoin); s.by=S.me.kode; }
+      if(!$('vDone').classList.contains('hidden')) $('doneMsg').textContent='Terkirim ke server ✓'+(res.flags?' (catatan: '+res.flags+')':'');
+      if(!$('vList').classList.contains('hidden')) renderList(); }); })
+  .catch(function(e){ var c=errCode(e);
+    if(PERMANENT[c]){ it.state='rejected'; it.error=errMsg(e); it.photos={}; return qPut(it).then(function(){
+        var s=S.stores.find(function(t){return t.id===it.storeId;}); if(s) s.pending=false;
+        if(!$('vDone').classList.contains('hidden')){ $('doneTitle').textContent='Kunjungan ditolak server'; $('doneMsg').textContent=it.error; } }); }
+    throw e; }); }
+
+window.addEventListener('online',function(){ updNet(); syncQueue(); });
+window.addEventListener('offline',updNet);
+setInterval(function(){ syncQueue(); },60000);
+
+/* ---------- mulai ---------- */
+updNet();
+var sess=loadSession();
+if(sess&&sess.token){ S.token=sess.token; S.me=sess; $('hdrUser').textContent=sess.nama+' · '+sess.kode; show('vList'); locate(); loadStores(false); updQueue(); }
+else show('vLogin');
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
