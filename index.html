@@ -76,7 +76,7 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="2bc365246d";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="e80f43fa55";</script>
 </head>
 <body>
 <header>
@@ -241,6 +241,20 @@
   <div class="card"><h3>Data kunjungan</h3><div class="kv" id="pdKv"></div><div id="pdFlag"></div>
     <div class="row" style="margin-top:10px"><button class="btnWa" id="btnPdWa">WhatsApp pemilik</button><button class="btn2" id="btnPdCall">Telepon</button></div>
     <button class="btn3" id="btnPdMap" style="width:100%;margin-top:8px">Lokasi di Maps</button>
+  </div>
+  <div class="card"><h3>Koreksi data</h3>
+    <div class="muted">Untuk salah ketik nama spanduk, nama/HP pemilik, atau lebar toko. Foto, GPS, dan status tidak bisa dikoreksi.</div>
+    <button class="btn3" id="btnKorOpen" style="width:100%;margin-top:8px">Koreksi data</button>
+    <div id="korForm" class="hidden">
+      <label for="korBanner">Nama toko di spanduk</label><input id="korBanner" maxlength="60">
+      <label for="korPemilik">Nama pemilik</label><input id="korPemilik" maxlength="80">
+      <label for="korHp">HP pemilik</label><input id="korHp" inputmode="tel" maxlength="20">
+      <label for="korLebar">Lebar toko (meter)</label><input id="korLebar" type="number" inputmode="decimal" step="0.1" min="0">
+      <label for="korAlasan">Alasan koreksi (wajib)</label><textarea id="korAlasan" maxlength="300" placeholder="mis. sudah konfirmasi WA ke pemilik, nama yang benar ..."></textarea>
+      <div style="height:10px"></div>
+      <div class="row"><button class="btn" id="btnKorSave">Simpan koreksi</button><button class="btn3" id="btnKorCancel">Batal</button></div>
+      <div class="err" id="korErr"></div>
+    </div>
   </div>
   <div class="card"><h3>Foto</h3><div class="phs" id="pdPhotos"></div><div class="muted" style="margin-top:6px">Ketuk foto untuk memperbesar.</div></div>
   <div class="card"><h3>Keputusan verifikasi</h3>
@@ -633,6 +647,7 @@ function picOpen(id){
   $('pdKv').innerHTML=rows.map(function(r){return '<span class="muted">'+esc(r[0])+'</span><b>'+esc(r[1])+'</b>';}).join('');
   $('pdFlag').innerHTML=x.flag?'<div class="flag"><b>Perlu dicek:</b><br>'+x.flag.split(/;\s*/).map(function(f){ return '• '+esc(flagText(f)); }).join('<br>')+'</div>':'';
   $('btnPdWa').disabled=!waNum(x.hp); $('btnPdCall').disabled=!x.hp;
+  $('korForm').classList.add('hidden'); $('btnKorOpen').classList.remove('hidden'); $('korErr').textContent='';
   $('pdCat').value=''; $('pdErr').textContent='';
   $('pdBtns').innerHTML=P.d.verif.filter(function(v){return v!==P.d.L.menunggu;}).map(function(v){
     return '<button class="'+(v===P.d.L.lolos?'btn':'btnNo')+'" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }).join('');
@@ -657,6 +672,17 @@ function waNum(hp){ var d=String(hp||'').replace(/\D/g,''); if(/^0/.test(d)) d='
 $('btnPdWa').onclick=function(){ var x=P.cur; if(!x) return; var n=waNum(x.hp); if(!n){ toast('Nomor HP pemilik tidak valid'); return; }
   var t='Halo '+(x.pemilik?'Bapak/Ibu '+x.pemilik:'Bapak/Ibu')+', kami dari tim Sprite. Kami ingin mengonfirmasi kesediaan '+x.n+' untuk pemasangan spanduk Sprite yang ditawarkan oleh '+x.byN+' pada '+x.tv+'. Apakah benar Bapak/Ibu bersedia? Terima kasih.';
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank'); };
+$('btnKorOpen').onclick=function(){ var x=P.cur; if(!x) return;
+  $('korBanner').value=x.banner||''; $('korPemilik').value=x.pemilik||''; $('korHp').value=x.hp||''; $('korLebar').value=x.lebar===''||x.lebar==null?'':x.lebar; $('korAlasan').value=''; $('korErr').textContent='';
+  $('korForm').classList.remove('hidden'); $('btnKorOpen').classList.add('hidden'); };
+$('btnKorCancel').onclick=function(){ $('korForm').classList.add('hidden'); $('btnKorOpen').classList.remove('hidden'); };
+$('btnKorSave').onclick=function(){ var x=P.cur; if(!x) return; var al=$('korAlasan').value.trim();
+  if(!al){ $('korErr').textContent='Tulis alasan koreksi.'; return; }
+  $('btnKorSave').disabled=true; $('korErr').textContent='';
+  gs('apiPicCorrect',S.token,x.id,{namaBanner:$('korBanner').value.trim(),namaPemilik:$('korPemilik').value.trim(),hpPemilik:$('korHp').value.trim(),lebar:$('korLebar').value},al,x.visitId)
+  .then(function(){ toast('Koreksi tersimpan'); return picLoad(); }).then(function(){ picOpen(x.id); })
+  .catch(function(e){ $('korErr').textContent=errMsg(e); })
+  .then(function(){ $('btnKorSave').disabled=false; }); };
 $('btnPdMap').onclick=function(){ var x=P.cur; if(x) window.open(x.gps||('https://www.google.com/maps?q='+x.la+','+x.lo),'_blank'); };
 $('pdBtns').addEventListener('click',function(e){ var v=e.target.getAttribute('data-v'); var x=P.cur; if(!v||!x) return;
   var cat=$('pdCat').value.trim(); if(v!==P.d.L.lolos&&!cat){ $('pdErr').textContent='Tulis alasannya di catatan dulu.'; return; }
