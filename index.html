@@ -26,6 +26,8 @@
   .btn { background:var(--g); color:#fff; width:100%; }
   .btn:disabled { background:#9fb5a8; }
   .btn2 { background:#fff; color:var(--g); border:1px solid var(--g); }
+  .btnWa { background:#25d366; color:#fff; }
+  button:disabled.btnWa, button:disabled.btn2 { opacity:.45; }
   .btn3 { background:var(--bg); color:var(--tx); border:1px solid var(--bd); }
   .row { display:flex; gap:8px; }
   .row > * { flex:1; }
@@ -74,7 +76,7 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="ae44eca067";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="d6458abdfb";</script>
 </head>
 <body>
 <header>
@@ -231,7 +233,8 @@
     <div id="pdStatus" style="margin-top:8px"></div>
   </div>
   <div class="card"><h3>Data kunjungan</h3><div class="kv" id="pdKv"></div><div id="pdFlag"></div>
-    <div class="row" style="margin-top:10px"><button class="btn2" id="btnPdCall">Telepon pemilik</button><button class="btn3" id="btnPdMap">Lokasi di Maps</button></div>
+    <div class="row" style="margin-top:10px"><button class="btnWa" id="btnPdWa">WhatsApp pemilik</button><button class="btn2" id="btnPdCall">Telepon</button></div>
+    <button class="btn3" id="btnPdMap" style="width:100%;margin-top:8px">Lokasi di Maps</button>
   </div>
   <div class="card"><h3>Foto</h3><div class="phs" id="pdPhotos"></div><div class="muted" style="margin-top:6px">Ketuk foto untuk memperbesar.</div></div>
   <div class="card"><h3>Keputusan verifikasi</h3>
@@ -605,6 +608,7 @@ function picOpen(id){
     ['Nama di spanduk',x.banner],['Lebar toko',x.lebar?x.lebar+' m':'-'],['Pemilik',x.pemilik],['HP pemilik',x.hp],['Kunjungan ke-',x.jk],['Catatan canvasser',x.note||'-']];
   $('pdKv').innerHTML=rows.map(function(r){return '<span class="muted">'+esc(r[0])+'</span><b>'+esc(r[1])+'</b>';}).join('');
   $('pdFlag').innerHTML=x.flag?'<div class="flag"><b>Perlu dicek:</b><br>'+x.flag.split(/;\s*/).map(function(f){ return '• '+esc(flagText(f)); }).join('<br>')+'</div>':'';
+  $('btnPdWa').disabled=!waNum(x.hp); $('btnPdCall').disabled=!x.hp;
   $('pdCat').value=''; $('pdErr').textContent='';
   $('pdBtns').innerHTML=P.d.verif.filter(function(v){return v!==P.d.L.menunggu;}).map(function(v){
     return '<button class="'+(v===P.d.L.lolos?'btn':'btnNo')+'" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }).join('');
@@ -624,6 +628,11 @@ function picPhoto(x,k){
     .catch(function(e){ var el=document.querySelector('#pdPhotos [data-k="'+k+'"] .ld'); if(el) el.textContent='Gagal memuat ('+errMsg(e)+')'; }); }
 $('pdPhotos').addEventListener('click',function(e){ if(e.target.tagName==='IMG'){ $('zoom').innerHTML='<img src="'+e.target.src+'">'; $('zoom').classList.remove('hidden'); } });
 $('btnPdCall').onclick=function(){ if(P.cur&&P.cur.hp) location.href='tel:'+P.cur.hp; };
+/* Nomor Indonesia ke format WhatsApp: 0812.. / +62 812.. / 812.. -> 62812.. */
+function waNum(hp){ var d=String(hp||'').replace(/\D/g,''); if(/^0/.test(d)) d='62'+d.slice(1); else if(/^8/.test(d)) d='62'+d; return /^62\d{8,13}$/.test(d)?d:''; }
+$('btnPdWa').onclick=function(){ var x=P.cur; if(!x) return; var n=waNum(x.hp); if(!n){ toast('Nomor HP pemilik tidak valid'); return; }
+  var t='Halo '+(x.pemilik?'Bapak/Ibu '+x.pemilik:'Bapak/Ibu')+', kami dari tim Sprite. Kami ingin mengonfirmasi kesediaan '+x.n+' untuk pemasangan spanduk Sprite yang ditawarkan oleh '+x.byN+' pada '+x.tv+'. Apakah benar Bapak/Ibu bersedia? Terima kasih.';
+  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank'); };
 $('btnPdMap').onclick=function(){ var x=P.cur; if(x) window.open(x.gps||('https://www.google.com/maps?q='+x.la+','+x.lo),'_blank'); };
 $('pdBtns').addEventListener('click',function(e){ var v=e.target.getAttribute('data-v'); var x=P.cur; if(!v||!x) return;
   var cat=$('pdCat').value.trim(); if(v!==P.d.L.lolos&&!cat){ $('pdErr').textContent='Tulis alasannya di catatan dulu.'; return; }
