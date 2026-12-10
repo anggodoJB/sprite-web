@@ -76,7 +76,7 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="e80f43fa55";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="e5c1abe129";</script>
 </head>
 <body>
 <header>
@@ -293,7 +293,7 @@ function gs(fn){ var args=[].slice.call(arguments,1);
   return kirim(0).then(function(j){ if(!j.ok) throw new Error(j.error); return j.result; }); }
 function errCode(e){ var m=String((e&&e.message)||e||''); var k=m.match(/^(?:Error:\s*)?([A-Z_]+):/); return k?k[1]:'JARINGAN'; }
 function errMsg(e){ var m=String((e&&e.message)||e||''); return m.replace(/^Error:\s*/,'').replace(/^[A-Z_]+:\s*/,''); }
-var PERMANENT={VALIDASI:1,TOKO_SUDAH_DIKLAIM:1,KONFIGURASI:1};
+var PERMANENT={VALIDASI:1,TOKO_SUDAH_DIKLAIM:1,TOKO_SELESAI:1,KONFIGURASI:1};
 function toast(t){ var el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.add('hidden');},3500); }
 function show(v){ ['vLogin','vList','vVisit','vDone','vPic','vPicDetail'].forEach(function(x){ $(x).classList.toggle('hidden',x!==v); }); window.scrollTo(0,0); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
@@ -383,6 +383,8 @@ $('inCari').oninput=function(){ S.shown=60; renderList(); };
 $('btnMore').onclick=function(){ S.shown+=60; renderList(); };
 $('btnRefresh').onclick=function(){ locate(); loadStores(true).then(function(){ toast('Data diperbarui'); }); };
 
+// Hasil final tidak bisa dikunjungi ulang; hanya Menunggu Konfirmasi & Tutup Sementara (kunjungan ulang) yang boleh.
+function isFinal(s){ var L=S.cfg.L||{}; return !!s.st && s.sj!==L.menunggu && s.st!==L.tutupSementara; }
 function badge(s){ var L=S.cfg.L||{};
   if(s.sj===L.bersedia && s.byN) return '<span class="badge b-lock">Sudah diambil '+esc(s.byN)+'</span>';
   if(s.sj===L.bersedia) return '<span class="badge b-me">Bersedia'+(s.pending?' · belum terkirim':'')+'</span>';
@@ -406,11 +408,11 @@ function renderList(){
   list.sort(function(a,b){ return S.pos ? ((a.d==null?1e12:a.d)-(b.d==null?1e12:b.d)) : a.n.localeCompare(b.n); });
   $('listInfo').textContent=list.length+' toko'+(S.pos?' · diurutkan dari yang terdekat':' · aktifkan GPS untuk urutan terdekat');
   $('storeList').innerHTML=list.slice(0,S.shown).map(function(s){
-    var locked=s.sj===(S.cfg.L||{}).bersedia && s.byN;
+    var locked=(s.sj===(S.cfg.L||{}).bersedia && s.byN) || isFinal(s);
     return '<div class="store"><div class="nm">'+esc(s.n)+badge(s)+'</div>'+
       '<div class="ad">'+esc(s.id)+' · '+esc(s.a)+', '+esc(s.c)+(S.pos&&s.d!=null?' · <b>'+fmtDist(s.d)+'</b>':'')+'</div>'+
       '<div class="acts"><button class="btn3" data-nav="'+esc(s.id)+'">Navigasi</button>'+
-      (locked?'':'<button class="btn" data-visit="'+esc(s.id)+'">Kunjungi</button>')+'</div></div>'; }).join('') ||
+      (locked?'<span class="muted" style="align-self:center">Selesai · koreksi lewat PIC</span>':'<button class="btn" data-visit="'+esc(s.id)+'">Kunjungi</button>')+'</div></div>'; }).join('') ||
       '<div class="card muted center">Tidak ada toko untuk filter ini.</div>';
   $('btnMore').classList.toggle('hidden',list.length<=S.shown);
 }
