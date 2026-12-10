@@ -76,7 +76,7 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="d6458abdfb";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="a4d4cc4f9e";</script>
 </head>
 <body>
 <header>
@@ -160,7 +160,7 @@
       <input id="inLebar" type="number" inputmode="decimal" step="0.1" min="0" placeholder="mis. 3.5">
       <div id="lebarWarn" class="banner warn hidden" style="margin-top:8px"></div>
       <label for="inBanner">Nama toko yang dicetak di spanduk</label>
-      <input id="inBanner" maxlength="60">
+      <input id="inBanner" maxlength="60" placeholder="Tanyakan ke pemilik toko">
       <label style="display:flex;gap:8px;align-items:flex-start;color:var(--tx)"><input type="checkbox" id="cbBanner" style="width:auto;margin-top:3px">Nama di atas sudah dibaca & disetujui pemilik toko</label>
       <label for="inPemilik">Nama pemilik</label>
       <input id="inPemilik" maxlength="80" autocomplete="off">
@@ -464,7 +464,7 @@ function startVisit(s){
   S.visit={store:s,visitId:S.me.kode+'-'+uid(),startedAt:Date.now(),gps:null,photos:{},statusToko:'',statusJoin:''};
   $('vsName').textContent=s.n; $('vsAddr').textContent=s.id+' · '+s.a+', '+s.c;
   ['inLebar','inPemilik','inHp','inNote','inRevisit','inRevisit2'].forEach(function(i){ $(i).value=''; });
-  $('inBanner').value=s.n; $('cbBanner').checked=false; $('visitErr').textContent=''; $('secGps').classList.remove('ok');
+  $('inBanner').value=''; $('cbBanner').checked=false; $('visitErr').textContent=''; $('secGps').classList.remove('ok');
   ['inRevisit','inRevisit2'].forEach(function(i){ $(i).min=todayISO(1); });
   gpsUi('Mencari sinyal GPS…','');
   shotSlot('shotSelfie','selfie','Selfie di depan toko (papan nama terlihat)',true);
