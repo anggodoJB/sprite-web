@@ -76,7 +76,7 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="a4d4cc4f9e";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="2bc365246d";</script>
 </head>
 <body>
 <header>
@@ -103,8 +103,14 @@
 
 <!-- DAFTAR TOKO -->
 <section id="vList" class="hidden">
+  <div id="locGate" class="card hidden">
+    <div class="banner bad" style="margin-bottom:8px"><b>Lokasi HP wajib dinyalakan</b></div>
+    <div id="locMsg" style="font-size:14px"></div>
+    <div style="height:10px"></div>
+    <button class="btn" id="btnLocRetry">Saya sudah menyalakan lokasi, cek lagi</button>
+  </div>
   <div id="rejectBox"></div>
-  <div class="card">
+  <div class="card" id="listCard">
     <div class="row">
       <div id="oprWrap"><label for="selOpr">Area</label><select id="selOpr"></select></div>
       <div><label for="selKota">Kota</label><select id="selKota"></select></div>
@@ -378,6 +384,7 @@ function matchFilter(s){ var L=S.cfg.L||{};
     case 'tidak': return s.sj===L.tidakBersedia || (s.st && s.st!==L.buka && s.sj!==L.menunggu);
     default: return true; } }
 function renderList(){
+  if(locBlocked()) return;
   [].forEach.call($('chips').children,function(c){ c.classList.toggle('on',c.getAttribute('data-f')===S.filter); });
   var o=$('selOpr').value, k=$('selKota').value, q=$('inCari').value.trim().toUpperCase();
   var list=S.stores.filter(function(s){ return (!o||s.o===o)&&(!k||s.k===k)&&(!q||s.n.toUpperCase().indexOf(q)>=0||s.id.indexOf(q)===0)&&matchFilter(s); });
@@ -402,9 +409,22 @@ function openMaps(s){ if(!s||isNaN(s.la)) return toast('Koordinat toko tidak ada
   window.open('https://www.google.com/maps/dir/?api=1&destination='+s.la+','+s.lo,'_blank'); }
 
 /* ---------- GPS ---------- */
-function locate(){ if(!navigator.geolocation) return;
-  navigator.geolocation.getCurrentPosition(function(p){ S.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}; if(!$('vList').classList.contains('hidden')) renderList(); },
-    function(){}, {enableHighAccuracy:true,timeout:20000,maximumAge:120000}); }
+/* Lokasi wajib: daftar toko dan tombol Kunjungi dikunci selama izin lokasi ditolak atau GPS HP mati.
+   Belum dapat sinyal (timeout) tidak dikunci, karena GPS memang aktif. */
+function locate(){ if(!navigator.geolocation){ setLoc('off'); return; }
+  navigator.geolocation.getCurrentPosition(function(p){ S.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}; setLoc('ok'); if(!$('vList').classList.contains('hidden')) renderList(); },
+    function(err){ setLoc(err&&err.code===1?'denied':(err&&err.code===2?'off':'wait')); }, {enableHighAccuracy:true,timeout:20000,maximumAge:120000}); }
+function locBlocked(){ return S.loc==='denied'||S.loc==='off'; }
+function setLoc(st){ var was=locBlocked(); S.loc=st; var b=locBlocked();
+  $('locGate').classList.toggle('hidden',!b); $('listCard').classList.toggle('hidden',b); $('storeList').classList.toggle('hidden',b);
+  if(b){ $('btnMore').classList.add('hidden');
+    $('locMsg').innerHTML=st==='denied'
+      ? 'Izin lokasi untuk aplikasi ini <b>ditolak</b>.<br>1. Ketuk ikon di kiri alamat web (atau ⋮ ▸ Setelan ▸ Setelan situs ▸ Lokasi).<br>2. Pilih <b>Izinkan</b> untuk sprite.jayabhaya.co.id.<br>3. Tekan tombol di bawah.'
+      : 'Lokasi / GPS di HP Anda <b>mati</b>.<br>1. Tarik layar dari atas.<br>2. Nyalakan <b>Lokasi</b>.<br>3. Tekan tombol di bawah.'; }
+  else if(was && !$('vList').classList.contains('hidden')) renderList(); }
+$('btnLocRetry').onclick=function(){ $('locMsg').innerHTML='Mengecek lokasi…'; locate(); };
+setInterval(function(){ if(locBlocked()&&!$('vList').classList.contains('hidden')) locate(); },20000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&S.token&&!(S.me&&S.me.peran==='PIC')) locate(); });
 var watchId=null;
 function startWatch(){ stopWatch(); if(!navigator.geolocation){ gpsUi('HP ini tidak mendukung GPS','bad'); return; }
   watchId=navigator.geolocation.watchPosition(function(p){
@@ -460,6 +480,7 @@ function processPhoto(file,kind){
 function opts(el,list,val,onPick){ $(el).innerHTML=list.map(function(x){return '<button class="opt'+(x===val?' on':'')+'" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join('');
   $(el).onclick=function(e){ var x=e.target.getAttribute('data-v'); if(x==null) return; onPick(x); }; }
 function startVisit(s){
+  if(locBlocked()){ toast('Nyalakan lokasi HP dulu'); locate(); return; }
   if(!s) return;
   S.visit={store:s,visitId:S.me.kode+'-'+uid(),startedAt:Date.now(),gps:null,photos:{},statusToko:'',statusJoin:''};
   $('vsName').textContent=s.n; $('vsAddr').textContent=s.id+' · '+s.a+', '+s.c;
@@ -477,7 +498,7 @@ function pickStatus(x){ var v=S.visit, L=S.cfg.L; v.statusToko=x;
   opts('optStatusToko',S.lists.Status_Toko||[],x,pickStatus);
   var buka=x===L.buka, tutupSem=x===L.tutupSementara;
   $('secFoto').classList.toggle('hidden',!x);
-  $('fotoHint').textContent=buka?'Wajib 3 foto: depan, serong kanan, serong kiri.':'Cukup 1 foto lokasi / bangunan.';
+  $('fotoHint').textContent=buka?'Wajib 3 foto: depan, serong kanan, serong kiri.':(x===L.tidakDitemukan?'Wajib 1 foto lokasi sesuai titik di peta, lalu tulis kondisi lokasi di Catatan.':'Cukup 1 foto lokasi / bangunan.');
   $('shotKanan').classList.toggle('hidden',!buka); $('shotKiri').classList.toggle('hidden',!buka);
   $('secJoin').classList.toggle('hidden',!buka); $('secRevisitTutup').classList.toggle('hidden',!tutupSem);
   $('secNote').classList.toggle('hidden',!x);
@@ -510,7 +531,10 @@ function collect(){ var v=S.visit, L=S.cfg.L, miss=[];
       var w2=parseFloat($('inLebar').value.replace(',','.')); if(w2>0) p.lebar=w2; }
     if(v.statusJoin===L.menunggu){ p.revisit=$('inRevisit').value; if(!p.revisit) miss.push('tanggal revisit'); } }
   if(v.statusToko===L.tutupSementara){ p.revisit=$('inRevisit2').value; if(!p.revisit) miss.push('tanggal revisit'); }
-  $('noteReq').textContent=(p.alasan&&p.alasan===L.alasanLainnya)?'(wajib)':'(opsional)';
+  var noteWajib=(p.alasan&&p.alasan===L.alasanLainnya)||v.statusToko===L.tidakDitemukan;
+  if(v.statusToko===L.tidakDitemukan && !p.note) miss.push('catatan kondisi lokasi');
+  $('noteReq').textContent=noteWajib?'(wajib)':'(opsional)';
+  $('inNote').placeholder=v.statusToko===L.tidakDitemukan?'mis. alamat jadi rumah kosong / bengkel, sudah tanya warga sekitar':'';
   return {p:p,miss:miss}; }
 function validate(){ if(!S.visit) return; var r=collect(), v=S.visit, L=S.cfg.L, m=r.miss.join('|');
   $('secFoto').classList.toggle('ok',!!v.photos.depan&&(v.statusToko!==L.buka||(!!v.photos.kanan&&!!v.photos.kiri)));
