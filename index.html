@@ -78,7 +78,7 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="79912928be";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="2ed815ef19";</script>
 </head>
 <body>
 <header>
@@ -114,6 +114,7 @@
   <div id="rejectBox"></div>
   <div id="kuotaBox"></div>
   <div class="card" id="myStats"></div>
+  <div id="pasangBox"></div>
   <div class="card" id="listCard">
     <div class="row">
       <div id="oprWrap"><label for="selOpr">Area</label><select id="selOpr"></select></div>
@@ -218,6 +219,7 @@
 
 <!-- PIC: DAFTAR VERIFIKASI -->
 <section id="vPic" class="hidden">
+  <div class="chips picMode" style="margin-bottom:10px"><button class="chip on" data-m="verif">Verifikasi canvassing</button><button class="chip" data-m="pasang">Pemasangan</button></div>
   <div id="picAreas"></div>
   <div class="card">
     <label for="picCari" style="margin-top:0">Cari toko / canvasser</label>
@@ -271,6 +273,104 @@
   <button class="btn3" id="btnPdUnlock" style="width:100%;color:var(--r)">Lepas kunci toko (bisa dikunjungi canvasser lain)</button>
 </section>
 
+<!-- PEMASANG: DAFTAR TUGAS -->
+<section id="vPasang" class="hidden">
+  <button class="btn3 hidden" id="btnPasangBack" style="margin-bottom:10px">‹ Kembali ke daftar toko</button>
+  <div id="pasReject"></div>
+  <div class="card">
+    <h2 style="margin-bottom:4px">Tugas pasang spanduk</h2>
+    <div class="muted" id="pasInfo"></div>
+    <div style="height:10px"></div>
+    <div class="chips" id="pasChips"></div>
+  </div>
+  <div id="pasList"></div>
+  <div style="height:16px"></div>
+  <div class="row">
+    <button class="btn3" id="btnPasRefresh">Muat ulang data</button>
+    <button class="btn3" id="btnPasLogout">Keluar</button>
+  </div>
+</section>
+
+<!-- PEMASANG: FORM HASIL PASANG -->
+<section id="vPasangForm" class="hidden">
+  <button class="btn3" id="btnPfBack" style="margin-bottom:10px">‹ Kembali ke tugas pasang</button>
+  <div class="card">
+    <h2 id="pfName"></h2>
+    <div class="muted" id="pfAddr"></div>
+    <div id="pfRej"></div>
+    <div class="kv" id="pfKv" style="margin-top:10px"></div>
+    <div class="phs" id="pfDepan" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:10px"><button class="btn3" id="btnPfNav">Navigasi</button><button class="btnWa" id="btnPfWa">WhatsApp pemilik</button></div>
+  </div>
+  <div class="card"><h3>Lokasi</h3><div class="gps" id="pgGps">Mencari sinyal GPS…</div></div>
+  <div class="card"><h3>Hasil pemasangan</h3>
+    <div class="opts" id="pfHasil"></div>
+    <div id="pfOk" class="hidden">
+      <div class="muted" style="margin-top:10px">Ambil 3 foto setelah spanduk terpasang. Toko harus terlihat utuh beserta spanduknya.</div>
+      <div id="slP1"></div><div id="slP2"></div><div id="slP3"></div>
+    </div>
+    <div id="pfGagal" class="hidden">
+      <label>Alasan gagal pasang</label>
+      <div class="opts" id="pfAlasan"></div>
+      <div id="slPg"></div>
+    </div>
+    <label for="pfCat">Catatan</label>
+    <textarea id="pfCat" maxlength="500" placeholder="Wajib bila gagal: ceritakan kondisinya"></textarea>
+  </div>
+  <button class="btn" id="btnPfSubmit" disabled>Kirim hasil pasang</button>
+  <div class="err" id="pfErr"></div>
+</section>
+
+<!-- PIC: PEMASANGAN -->
+<section id="vPicPasang" class="hidden">
+  <div class="chips picMode" style="margin-bottom:10px"><button class="chip" data-m="verif">Verifikasi canvassing</button><button class="chip on" data-m="pasang">Pemasangan</button></div>
+  <div class="card">
+    <label for="ppCari" style="margin-top:0">Cari toko / kota / pemasang</label>
+    <input id="ppCari" type="search" placeholder="nama toko, ID, kota, atau nama pemasang">
+    <div style="height:10px"></div>
+    <div class="chips" id="ppChips"></div>
+    <div class="muted" id="ppInfo" style="margin-top:8px"></div>
+    <div id="ppBulk" class="hidden" style="margin-top:6px">
+      <label for="ppBulkSel">Tugaskan semua toko yang tampil ke</label>
+      <select id="ppBulkSel"></select>
+      <div style="height:8px"></div>
+      <button class="btn" id="btnPpBulk">Tugaskan</button>
+    </div>
+    <div class="err" id="ppErr"></div>
+  </div>
+  <div id="ppList"></div>
+  <div style="height:16px"></div>
+  <div class="row">
+    <button class="btn3" id="btnPpRefresh">Muat ulang data</button>
+    <button class="btn3" id="btnPpLogout">Keluar</button>
+  </div>
+</section>
+
+<!-- PIC: DETAIL PEMASANGAN -->
+<section id="vPicPasangDetail" class="hidden">
+  <button class="btn3" id="btnPpdBack" style="margin-bottom:10px">‹ Kembali ke daftar pemasangan</button>
+  <div class="card">
+    <h2 id="ppdName"></h2>
+    <div class="muted" id="ppdAddr"></div>
+    <div id="ppdStatus" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><h3>Data pemasangan</h3><div class="kv" id="ppdKv"></div><div id="ppdFlag"></div></div>
+  <div class="card" id="ppdAssignCard"><h3>Pemasang</h3>
+    <select id="ppdSel"></select>
+    <div style="height:8px"></div>
+    <button class="btn" id="btnPpdAssign">Tugaskan</button>
+  </div>
+  <div class="card" id="ppdPhotoCard"><h3>Foto hasil pasang</h3><div class="phs" id="ppdPhotos"></div><div class="muted" style="margin-top:6px">Ketuk foto untuk memperbesar.</div></div>
+  <div class="card" id="ppdVerifCard"><h3>Keputusan verifikasi pasang</h3>
+    <label for="ppdCat" style="margin-top:0">Catatan (wajib bila tidak Lolos)</label>
+    <textarea id="ppdCat" maxlength="300" placeholder="mis. spanduk miring, foto tidak menampilkan toko utuh"></textarea>
+    <div style="height:10px"></div>
+    <div class="opts" id="ppdBtns"></div>
+  </div>
+  <button class="btn3" id="btnPpdCancel" style="width:100%;color:var(--r)">Batalkan pemasangan toko ini</button>
+  <div class="err" id="ppdErr"></div>
+</section>
+
 </main>
 <div id="zoom" class="hidden"></div>
 <input type="file" id="camInput" accept="image/*" class="hidden">
@@ -297,9 +397,9 @@ function gs(fn){ var args=[].slice.call(arguments,1);
   return kirim(0).then(function(j){ if(!j.ok) throw new Error(j.error); return j.result; }); }
 function errCode(e){ var m=String((e&&e.message)||e||''); var k=m.match(/^(?:Error:\s*)?([A-Z_]+):/); return k?k[1]:'JARINGAN'; }
 function errMsg(e){ var m=String((e&&e.message)||e||''); return m.replace(/^Error:\s*/,'').replace(/^[A-Z_]+:\s*/,''); }
-var PERMANENT={VALIDASI:1,TOKO_SUDAH_DIKLAIM:1,TOKO_SELESAI:1,KONFIGURASI:1};
+var PERMANENT={VALIDASI:1,TOKO_SUDAH_DIKLAIM:1,TOKO_SELESAI:1,KONFIGURASI:1,BUKAN_TUGAS:1};
 function toast(t){ var el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.add('hidden');},3500); }
-function show(v){ ['vLogin','vList','vVisit','vDone','vPic','vPicDetail'].forEach(function(x){ $(x).classList.toggle('hidden',x!==v); }); window.scrollTo(0,0); }
+function show(v){ ['vLogin','vList','vVisit','vDone','vPic','vPicDetail','vPasang','vPasangForm','vPicPasang','vPicPasangDetail'].forEach(function(x){ $(x).classList.toggle('hidden',x!==v); }); window.scrollTo(0,0); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function dist(a,b,c,d){ var R=6371000,p=Math.PI/180; var x=Math.pow(Math.sin((c-a)*p/2),2)+Math.cos(a*p)*Math.cos(c*p)*Math.pow(Math.sin((d-b)*p/2),2); return 2*R*Math.asin(Math.sqrt(x)); }
 function fmtDist(m){ return m==null?'':(m<1000? Math.round(m)+' m' : (m/1000).toFixed(m<10000?1:0)+' km'); }
@@ -323,10 +423,10 @@ function updQueue(){ return qAll().then(function(all){
   var pend=mine.filter(function(x){ return x.state!=='rejected'; }).length;
   $('qPill').textContent='Belum terkirim: '+pend; $('qPill').classList.toggle('hidden',!pend);
   var rej=mine.filter(function(x){ return x.state==='rejected'; });
-  $('rejectBox').innerHTML=rej.map(function(x){ return '<div class="banner bad"><b>'+esc(x.storeName)+'</b> tidak tersimpan: '+esc(x.error)+
+  $('rejectBox').innerHTML=$('pasReject').innerHTML=rej.map(function(x){ return '<div class="banner bad"><b>'+esc(x.storeName)+'</b> tidak tersimpan: '+esc(x.error)+
     ' <button class="btn3" style="padding:4px 10px;font-size:13px;margin-left:6px" data-del="'+esc(x.visitId)+'">Hapus</button></div>'; }).join('');
   return mine; }); }
-$('rejectBox').addEventListener('click',function(e){ var id=e.target.getAttribute('data-del'); if(id) qDel(id).then(updQueue); });
+['rejectBox','pasReject'].forEach(function(b){ $(b).addEventListener('click',function(e){ var id=e.target.getAttribute('data-del'); if(id) qDel(id).then(updQueue); }); });
 
 /* ---------- login ---------- */
 function loadSession(){ try{ return JSON.parse(localStorage.getItem(LS_SESSION)||'null'); }catch(e){ return null; } }
@@ -337,6 +437,7 @@ $('btnLogin').onclick=function(){
   gs('apiLogin',k,p).then(function(r){
     localStorage.setItem(LS_SESSION,JSON.stringify(r)); S.token=r.token; S.me=r; $('inPin').value='';
     if(r.peran==='PIC') return picLoad();
+    if(r.peran==='PEMASANG'){ show('vPasang'); locate(); return pasangLoad(true); }
     locate(); return loadStores(true);
   }).catch(function(e){ $('loginErr').textContent=errCode(e)==='JARINGAN'?'Tidak ada koneksi. Login butuh internet.':errMsg(e); })
   .then(function(){ $('btnLogin').disabled=false; });
@@ -369,6 +470,7 @@ function applyStores(d){
   $('myStats').innerHTML='<div class="stats"><div><b>'+mi.bersedia+'</b><span>Toko bersedia</span></div>'+
     '<div><b>'+mi.lolos+'</b><span>Lolos PIC</span></div><div><b>'+mi.menunggu+'</b><span>Menunggu PIC</span></div>'+
     '<div><b>'+mi.dipasang+'</b><span>Dipasang</span></div></div>';
+  $('pasangBox').innerHTML=mi.tugasPasang?'<button class="btn" id="btnGoPasang" style="margin-bottom:12px">Tugas pasang spanduk ('+mi.tugasPasang+' toko)</button>':'';
   $('kuotaBox').innerHTML=(d.kuotaWarn||[]).map(function(k){ var full=k.pct>=100;
     return '<div class="banner '+(full?'bad':'warn')+'"><b>Kuota '+esc(k.opr)+(k.nama?' · '+esc(k.nama):'')+' '+(full?'sudah penuh':'hampir penuh')+'</b>: '+
       k.aktif+' dari '+k.kuota+' toko bersedia ('+k.pct+'%). '+(full?'Tanyakan PIC sebelum menawarkan toko baru.':'Koordinasikan dengan PIC.')+'</div>'; }).join('');
@@ -376,7 +478,7 @@ function applyStores(d){
   if(!$('vLogin').classList.contains('hidden')) show('vList');
 }
 function applyPending(all){ // tampilkan hasil yang masih di antrean
-  all.forEach(function(x){ if(x.kode!==S.me.kode||x.state==='rejected') return;
+  all.forEach(function(x){ if(x.kode!==S.me.kode||x.state==='rejected'||x.type==='pasang') return;
     var s=S.stores.find(function(t){return t.id===x.storeId;}); if(s){ s.st=x.payload.statusToko; s.sj=x.payload.statusJoin; s.by=S.me.kode; s.byN=''; s.pending=true; s.vr=false; s.lp=false; } }); }
 function fillKota(){
   var o=$('selOpr').value, cur=$('selKota').value, ks={};
@@ -466,7 +568,7 @@ function startWatch(){ stopWatch(); if(!navigator.geolocation){ gpsUi('HP ini ti
   },function(err){ gpsUi(err.code===1?'Izin lokasi ditolak. Aktifkan lokasi untuk browser ini lalu muat ulang halaman.':'GPS belum didapat, pastikan lokasi HP aktif ('+err.message+')','bad'); },
   {enableHighAccuracy:true,timeout:60000,maximumAge:0}); }
 function stopWatch(){ if(watchId!=null){ navigator.geolocation.clearWatch(watchId); watchId=null; } }
-function gpsUi(t,cls){ var el=$('gpsInfo'); el.textContent=t; el.className='gps '+(cls||''); }
+function gpsUi(t,cls){ var el=$(S.visit&&S.visit.mode==='pasang'?'pgGps':'gpsInfo'); el.textContent=t; el.className='gps '+(cls||''); }
 function renderGps(){ var v=S.visit, g=v.gps, s=v.store; if(!g) return;
   var d=isNaN(s.la)?null:Math.round(dist(g.lat,g.lng,s.la,s.lo)); v.jarak=d;
   var bad=(d!=null&&d>S.cfg.maxJarak)||g.acc>S.cfg.maxAkurasi;
@@ -479,8 +581,9 @@ function shotSlot(id,kind,label,front){
     '<button class="btn2" data-cam="'+kind+'" data-front="'+(front?1:0)+'">Ambil foto</button></div>'; }
 document.addEventListener('click',function(e){ var k=e.target.getAttribute&&e.target.getAttribute('data-cam'); if(!k) return;
   if(!S.visit) return;
-  if(k==='selfie' && !S.visit.gps){ toast('Tunggu sampai GPS didapat (di luar ruangan lebih cepat)'); return; }
-  if(k!=='selfie' && !S.visit.photos.selfie){ toast('Ambil selfie dulu'); return; }
+  if(S.visit.mode==='pasang'){ if(!S.visit.gps){ toast('Tunggu sampai GPS didapat (di luar ruangan lebih cepat)'); return; } }
+  else if(k==='selfie' && !S.visit.gps){ toast('Tunggu sampai GPS didapat (di luar ruangan lebih cepat)'); return; }
+  else if(k!=='selfie' && !S.visit.photos.selfie){ toast('Ambil selfie dulu'); return; }
   camTarget=k; var inp=$('camInput'); inp.value=''; inp.setAttribute('capture',e.target.getAttribute('data-front')==='1'?'user':'environment'); inp.click(); });
 $('camInput').onchange=function(){ var f=this.files&&this.files[0], kind=camTarget; if(!f||!kind||!S.visit) return;
   $('st_'+kind).textContent='Memproses…';
@@ -568,7 +671,7 @@ function collect(){ var v=S.visit, L=S.cfg.L, miss=[];
   $('noteReq').textContent=noteWajib?'(wajib)':'(opsional)';
   $('inNote').placeholder=v.statusToko===L.tidakDitemukan?'mis. alamat jadi rumah kosong / bengkel, sudah tanya warga sekitar':'';
   return {p:p,miss:miss}; }
-function validate(){ if(!S.visit) return; var r=collect(), v=S.visit, L=S.cfg.L, m=r.miss.join('|');
+function validate(){ if(!S.visit) return; if(S.visit.mode==='pasang') return pValidate(); var r=collect(), v=S.visit, L=S.cfg.L, m=r.miss.join('|');
   $('secFoto').classList.toggle('ok',!!v.photos.depan&&(v.statusToko!==L.buka||(!!v.photos.kanan&&!!v.photos.kiri)));
   $('secJoin').classList.toggle('ok',!!v.statusJoin&&!/lebar|spanduk|pemilik|surat|alasan|revisit|catatan/.test(m)); $('btnSubmit').disabled=r.miss.length>0;
   $('visitErr').textContent=r.miss.length?'Belum lengkap: '+r.miss.join(', '):''; $('visitErr').style.color=r.miss.length?'var(--mu)':''; }
@@ -587,7 +690,8 @@ $('btnSubmit').onclick=function(){ var v=S.visit, r=collect(); if(r.miss.length)
   .catch(function(e){ $('btnSubmit').disabled=false; $('visitErr').textContent='Gagal menyimpan di HP: '+(e.message||e); }); };
 $('btnBack').onclick=function(){ if(S.visit && Object.keys(S.visit.photos).length && !confirm('Foto yang sudah diambil akan hilang. Kembali?')) return; stopWatch(); S.visit=null; show('vList'); renderList(); };
 $('btnNav').onclick=function(){ openMaps(S.visit&&S.visit.store); };
-$('btnDone').onclick=function(){ show('vList'); renderList(); };
+$('btnDone').onclick=function(){ $('btnDone').textContent='Kembali ke daftar toko';
+  if(S.doneBack==='pasang'){ S.doneBack=''; show('vPasang'); pasRender(); pasangLoad(true); } else { show('vList'); renderList(); } };
 
 /* ---------- sinkronisasi ---------- */
 function syncQueue(){
@@ -605,15 +709,18 @@ function sendItem(it){
         it.uploaded[k]=r.url; it.photos[k].data=null; return qPut(it); }); }); },Promise.resolve())
   .then(function(){ var p=JSON.parse(JSON.stringify(it.payload)); p.photos={};
     Object.keys(it.photos).forEach(function(k){ p.photos[k]={url:it.uploaded[k],hash:it.photos[k].hash,ageSec:it.photos[k].ageSec}; });
-    return gs('apiSubmitVisit',S.token,p); })
+    return gs(it.type==='pasang'?'apiSubmitPasang':'apiSubmitVisit',S.token,p); })
   .then(function(res){ return qDel(it.visitId).then(function(){
+      if(it.type==='pasang'){ var t=Q.d&&Q.d.items.find(function(i){return i.id===it.storeId;}); if(t){ t.pending=false; t.st=res.duplicate?t.st:(res.hasil==='Gagal'?'gagal':'menunggu'); }
+        if(!$('vDone').classList.contains('hidden')) $('doneMsg').textContent='Terkirim ke server ✓'+(res.flags?' (catatan: '+res.flags+')':'');
+        if(!$('vPasang').classList.contains('hidden')) pasRender(); return; }
       var s=S.stores.find(function(t){return t.id===it.storeId;}); if(s){ s.pending=false; s.st=res.statusToko||s.st; s.sj=(res.statusJoin!==undefined?res.statusJoin:it.payload.statusJoin); s.by=S.me.kode; }
       if(!$('vDone').classList.contains('hidden')) $('doneMsg').textContent='Terkirim ke server ✓'+(res.flags?' (catatan: '+res.flags+')':'');
       if(!$('vList').classList.contains('hidden')) renderList(); }); })
   .catch(function(e){ var c=errCode(e);
     if(PERMANENT[c]){ it.state='rejected'; it.error=errMsg(e); it.photos={}; return qPut(it).then(function(){
-        var s=S.stores.find(function(t){return t.id===it.storeId;}); if(s) s.pending=false;
-        if(!$('vDone').classList.contains('hidden')){ $('doneTitle').textContent='Kunjungan ditolak server'; $('doneMsg').textContent=it.error; } }); }
+        var s=(it.type==='pasang'?(Q.d&&Q.d.items):S.stores)||[]; s=s.find(function(t){return t.id===it.storeId;}); if(s) s.pending=false;
+        if(!$('vDone').classList.contains('hidden')){ $('doneTitle').textContent=it.type==='pasang'?'Hasil pasang ditolak server':'Kunjungan ditolak server'; $('doneMsg').textContent=it.error; } }); }
     throw e; }); }
 
 window.addEventListener('online',function(){ updNet(); syncQueue(); });
@@ -622,7 +729,7 @@ setInterval(function(){ syncQueue(); },60000);
 
 /* ---------- mode PIC ---------- */
 var P={ d:null, f:'menunggu', cur:null, photos:{} };
-var PF=[['menunggu','Menunggu verifikasi'],['flag','Ada tanda'],['lolos','Lolos'],['lain','Ditolak / lainnya'],['semua','Semua']];
+var PF=[['menunggu','Menunggu verifikasi'],['flag','Ada tanda'],['lolos','Lolos'],['lain','Ditolak / lainnya'],['tolak','Tidak bersedia / tutup'],['semua','Semua']];
 $('picChips').innerHTML=PF.map(function(f){return '<button class="chip" data-f="'+f[0]+'">'+f[1]+'</button>';}).join('');
 $('picChips').addEventListener('click',function(e){ var f=e.target.getAttribute('data-f'); if(f){ P.f=f; picRender(); } });
 $('picCari').oninput=function(){ picRender(); };
@@ -644,9 +751,10 @@ function picAreas(){
       '<div class="muted">Lolos <b>'+a.lolos+'</b> dari kuota '+(a.kuota||'-')+' · Menunggu '+a.menunggu+' · Ditolak/lainnya '+a.lain+'<br>'+
       'Dikunjungi '+a.dikunjungi+' dari '+a.total+' toko · Bersedia '+a.bersedia+'</div></div>'; }).join(''); }
 function picMatch(x){ var L=P.d.L;
+  if(x.t) return P.f==='tolak'; if(P.f==='tolak') return false;
   switch(P.f){ case 'menunggu': return x.sv===L.menunggu; case 'flag': return !!x.flag; case 'lolos': return x.sv===L.lolos;
     case 'lain': return x.sv!==L.menunggu&&x.sv!==L.lolos; default: return true; } }
-function svBadge(x){ var L=P.d.L; var c=x.sv===L.lolos?'b-ok':(x.sv===L.menunggu?'b-wait':'b-no'); return '<span class="badge '+c+'">'+esc(x.sv)+'</span>'; }
+function svBadge(x){ var L=P.d.L; if(x.t) return '<span class="badge b-no">'+esc(x.sj||x.st)+'</span>'; var c=x.sv===L.lolos?'b-ok':(x.sv===L.menunggu?'b-wait':'b-no'); return '<span class="badge '+c+'">'+esc(x.sv)+'</span>'; }
 function picRender(){
   if(!P.d) return;
   [].forEach.call($('picChips').children,function(c){ c.classList.toggle('on',c.getAttribute('data-f')===P.f); });
@@ -664,9 +772,12 @@ function picOpen(id){
   $('pdName').textContent=x.n; $('pdAddr').textContent=x.id+' · '+x.a+', '+x.c; $('pdStatus').innerHTML=svBadge(x)+(x.vBy?' <span class="muted">oleh '+esc(x.vBy)+' · '+esc(x.vAt)+'</span>':'')+(x.cat?'<div class="muted" style="margin-top:4px">Catatan: '+esc(x.cat)+'</div>':'');
   var rows=[['Canvasser',x.byN+' ('+x.by+')'],['Waktu kunjungan',x.tv],['Jarak GPS ke toko',(x.jarak===''?'-':x.jarak+' m')+' · akurasi '+(x.akurasi===''?'-':x.akurasi+' m')],
     ['Nama di spanduk',x.banner],['Lebar toko',x.lebar?x.lebar+' m':'-'],['Pemilik',x.pemilik],['HP pemilik',x.hp],['Kunjungan ke-',x.jk],['Catatan canvasser',x.note||'-']];
+  if(x.t) rows=[['Canvasser',x.byN+' ('+x.by+')'],['Waktu kunjungan',x.tv],['Jarak GPS ke toko',(x.jarak===''?'-':x.jarak+' m')+' · akurasi '+(x.akurasi===''?'-':x.akurasi+' m')],
+    ['Status toko',x.st],['Status join',x.sj||'-'],['Alasan',x.alasan||'-'],['Kunjungan ke-',x.jk],['Catatan canvasser',x.note||'-']];
   $('pdKv').innerHTML=rows.map(function(r){return '<span class="muted">'+esc(r[0])+'</span><b>'+esc(r[1])+'</b>';}).join('');
   $('pdFlag').innerHTML=x.flag?'<div class="flag"><b>Perlu dicek:</b><br>'+x.flag.split(/;\s*/).map(function(f){ return '• '+esc(flagText(f)); }).join('<br>')+'</div>':'';
   $('btnPdWa').disabled=!waNum(x.hp); $('btnPdCall').disabled=!x.hp;
+  $('btnPdWa').parentNode.classList.toggle('hidden',!!x.t); $('btnKorOpen').closest('.card').classList.toggle('hidden',!!x.t); $('pdBtns').closest('.card').classList.toggle('hidden',!!x.t);
   $('korForm').classList.add('hidden'); $('btnKorOpen').classList.remove('hidden'); $('korErr').textContent='';
   $('pdCat').value=''; $('pdErr').textContent='';
   $('pdBtns').innerHTML=P.d.verif.filter(function(v){return v!==P.d.L.menunggu;}).map(function(v){
@@ -716,10 +827,190 @@ $('btnPdUnlock').onclick=function(){ var x=P.cur; if(!x) return;
   gs('apiPicUnlock',S.token,x.id,why.trim()).then(function(){ toast('Kunci dilepas'); return picLoad(); }).then(function(){ show('vPic'); picRender(); })
   .catch(function(e){ $('pdErr').textContent=errMsg(e); }); };
 
+/* ---------- pemasangan: pemasang (peran PEMASANG atau canvasser yang ditugaskan) ---------- */
+var LS_PASANG='cv_pasang';
+var Q={ d:null, f:'tugas' };
+var QF=[['tugas','Perlu dipasang'],['menunggu','Menunggu PIC'],['selesai','Selesai'],['semua','Semua']];
+var QST={ditugaskan:['Perlu dipasang','b-me'],ditolak:['Ditolak PIC, pasang ulang','b-no'],menunggu:['Menunggu PIC','b-wait'],gagal:['Gagal, menunggu PIC','b-no'],
+  terpasang:['Terpasang · Lolos','b-ok'],batal:['Dibatalkan','b-lock'],pending:['Belum terkirim','b-wait']};
+function isPemasang(){ return !!(S.me&&S.me.peran==='PEMASANG'); }
+$('pasChips').innerHTML=QF.map(function(f){return '<button class="chip" data-f="'+f[0]+'">'+f[1]+'</button>';}).join('');
+$('pasChips').addEventListener('click',function(e){ var f=e.target.getAttribute('data-f'); if(f){ Q.f=f; pasRender(); } });
+$('pasangBox').addEventListener('click',function(e){ if(e.target.id==='btnGoPasang') pasangShow(); });
+$('btnPasangBack').onclick=function(){ show('vList'); renderList(); };
+$('btnPasRefresh').onclick=function(){ pasangLoad(true).then(function(){ toast('Data diperbarui'); }); };
+$('btnPasLogout').onclick=function(){ localStorage.removeItem(LS_PASANG); $('btnLogout').onclick(); };
+function pasangShow(){ show('vPasang'); pasangLoad(true); }
+function pasangLoad(force){
+  $('hdrUser').textContent=S.me.nama+' · '+S.me.kode; $('btnPasangBack').classList.toggle('hidden',isPemasang());
+  var cached=null; try{ cached=JSON.parse(localStorage.getItem(LS_PASANG)||'null'); }catch(e){}
+  if(cached&&cached.kode===S.me.kode&&(!Q.d||!force)) pasApply(cached.data);
+  if(!navigator.onLine){ if(!cached) toast('Offline: daftar tugas belum pernah dimuat'); return Promise.resolve(); }
+  return gs('apiPasangList',S.token).then(function(d){ try{ localStorage.setItem(LS_PASANG,JSON.stringify({kode:S.me.kode,data:d})); }catch(e){} pasApply(d); syncQueue(); })
+  .catch(function(e){ var c=errCode(e); if(c==='SESI_HABIS'||c==='AKUN_NONAKTIF'){ sessionExpired(); $('loginErr').textContent=errMsg(e); } else toast(cached?'Gagal memuat data terbaru, memakai data tersimpan':errMsg(e)); }); }
+function pasApply(d){ Q.d=d; S.cfg=S.cfg||{}; Object.keys(d.cfg||{}).forEach(function(k){ if(S.cfg[k]==null) S.cfg[k]=d.cfg[k]; });
+  return qAll().then(function(all){ all.forEach(function(x){ if(x.type!=='pasang'||x.kode!==S.me.kode||x.state==='rejected') return;
+    var t=Q.d.items.find(function(i){return i.id===x.storeId;}); if(t) t.pending=true; }); pasRender(); updQueue(); }); }
+function pasSt(x){ return x.pending?'pending':x.st; }
+function pasMatch(x){ var st=pasSt(x);
+  switch(Q.f){ case 'tugas': return st==='ditugaskan'||st==='ditolak'; case 'menunggu': return st==='menunggu'||st==='gagal'||st==='pending';
+    case 'selesai': return st==='terpasang'||st==='batal'; default: return true; } }
+function pasRender(){ if(!Q.d) return;
+  [].forEach.call($('pasChips').children,function(c){ c.classList.toggle('on',c.getAttribute('data-f')===Q.f); });
+  var list=Q.d.items.filter(pasMatch);
+  if(S.pos) list.forEach(function(x){ x.d=isNaN(x.la)||x.la==null?null:dist(S.pos.lat,S.pos.lng,x.la,x.lo); });
+  list.sort(function(a,b){ return ((a.d==null?1e12:a.d)-(b.d==null?1e12:b.d))||a.n.localeCompare(b.n); });
+  var open=Q.d.items.filter(function(x){ var st=pasSt(x); return st==='ditugaskan'||st==='ditolak'; }).length;
+  $('pasInfo').textContent=open+' toko perlu dipasang · '+list.length+' toko di filter ini';
+  $('pasList').innerHTML=list.map(function(x){ var st=pasSt(x), b=QST[st]||[st,''], kerja=(st==='ditugaskan'||st==='ditolak');
+    return '<div class="store"><div class="nm">'+esc(x.n)+'<span class="badge '+b[1]+'">'+esc(b[0])+'</span>'+(kerja&&!x.siap?'<span class="badge b-wait">Spanduk belum siap</span>':'')+'</div>'+
+      '<div class="ad">'+esc(x.id)+(kerja?' · '+esc(x.a)+', '+esc(x.c)+(x.d!=null?' · <b>'+fmtDist(x.d)+'</b>':''):'')+'</div>'+
+      (kerja&&x.banner?'<div class="ad">Nama di spanduk: <b>'+esc(x.banner)+'</b></div>':'')+
+      (st==='ditolak'?'<div class="flag" style="margin-top:6px"><b>Alasan PIC:</b> '+esc(x.cat||'-')+'</div>':'')+
+      (kerja?'<div class="acts"><button class="btn3" data-pnav="'+esc(x.id)+'">Navigasi</button>'+
+        (x.siap?'<button class="btn" data-pas="'+esc(x.id)+'">Lapor hasil</button>':'<span class="muted" style="align-self:center">Tunggu info PIC</span>')+'</div>':'')+'</div>'; }).join('')||
+    '<div class="card muted center">Tidak ada toko di filter ini.</div>'; }
+$('pasList').addEventListener('click',function(e){ var n=e.target.getAttribute('data-pnav'), p=e.target.getAttribute('data-pas');
+  var x=Q.d&&Q.d.items.find(function(i){return i.id===(n||p);}); if(!x) return;
+  if(n) openMaps(x); if(p) pasStart(x); });
+function pasStart(x){
+  if(locBlocked()){ toast('Nyalakan lokasi HP dulu'); locate(); return; }
+  S.visit={mode:'pasang',x:x,store:{id:x.id,n:x.n,la:x.la,lo:x.lo,o:x.o,k:x.k},visitId:'P'+S.me.kode+'-'+uid(),gps:null,photos:{},hasil:'',alasan:''};
+  $('pfName').textContent=x.n; $('pfAddr').textContent=x.id+' · '+x.a+', '+x.c;
+  $('pfRej').innerHTML=x.st==='ditolak'?'<div class="flag"><b>Ditolak PIC:</b> '+esc(x.cat||'-')+'<br>Pasang / foto ulang sesuai catatan.</div>':'';
+  var rows=[['Nama di spanduk',x.banner],['Lebar toko',x.lebar?x.lebar+' m':'-'],['Pemilik',x.pemilik||'-'],['Ditawarkan oleh',(x.byN||'-')+(x.tv?' · '+x.tv:'')]];
+  $('pfKv').innerHTML=rows.map(function(r){return '<span class="muted">'+esc(r[0])+'</span><b>'+esc(r[1])+'</b>';}).join('');
+  $('pfDepan').innerHTML=x.depan?'<div class="ph"><div class="ld" id="pfDepanImg">Memuat foto toko…</div><div>Foto toko saat ditawarkan</div></div>':'';
+  if(x.depan&&navigator.onLine) gs('apiPasangPhoto',S.token,x.id).then(function(r){ var el=$('pfDepanImg'); if(el&&S.visit&&S.visit.x===x){ var im=new Image(); im.src=r.data; el.replaceWith(im); } })
+    .catch(function(){ var el=$('pfDepanImg'); if(el) el.textContent='Foto tidak bisa dimuat'; });
+  else if(x.depan) $('pfDepanImg').textContent='Offline: foto tidak bisa dimuat';
+  $('btnPfWa').disabled=!x.wa; $('pfCat').value=''; $('pfErr').textContent='';
+  var pickH=function(h){ S.visit.hasil=h; opts('pfHasil',['Terpasang','Gagal'],h,pickH);
+    $('pfOk').classList.toggle('hidden',h!=='Terpasang'); $('pfGagal').classList.toggle('hidden',h!=='Gagal'); pValidate(); };
+  opts('pfHasil',['Terpasang','Gagal'],'',pickH);
+  var pickA=function(a){ S.visit.alasan=a; opts('pfAlasan',Q.d.alasanGagal,a,pickA); pValidate(); };
+  opts('pfAlasan',Q.d.alasanGagal||[],'',pickA);
+  $('pfOk').classList.add('hidden'); $('pfGagal').classList.add('hidden');
+  shotSlot('slP1','p1','Hasil pasang: tampak depan',false); shotSlot('slP2','p2','Hasil pasang: serong kanan',false); shotSlot('slP3','p3','Hasil pasang: serong kiri',false);
+  shotSlot('slPg','pg','Foto kondisi toko (bukti gagal pasang)',false);
+  gpsUi('Mencari sinyal GPS…',''); pValidate(); show('vPasangForm'); startWatch(); }
+function pValidate(){ var v=S.visit; if(!v||v.mode!=='pasang') return; var miss=[];
+  if(!v.gps) miss.push('GPS'); if(!v.hasil) miss.push('hasil (Terpasang / Gagal)');
+  if(v.hasil==='Terpasang'){ ['p1','p2','p3'].forEach(function(k,i){ if(!v.photos[k]) miss.push('foto hasil '+(i+1)); }); }
+  if(v.hasil==='Gagal'){ if(!v.alasan) miss.push('alasan gagal'); if(!v.photos.pg) miss.push('foto kondisi toko'); if(!$('pfCat').value.trim()) miss.push('catatan'); }
+  $('btnPfSubmit').disabled=miss.length>0; $('pfErr').textContent=miss.length?'Belum lengkap: '+miss.join(', '):''; $('pfErr').style.color=miss.length?'var(--mu)':''; }
+$('pfCat').oninput=pValidate;
+$('btnPfNav').onclick=function(){ openMaps(S.visit&&S.visit.store); };
+$('btnPfWa').onclick=function(){ var v=S.visit; if(!v) return;
+  if(!navigator.onLine){ toast('WhatsApp pemilik butuh internet'); return; }
+  gs('apiPasangWa',S.token,v.store.id).then(function(r){ window.open(r.url,'_blank'); }).catch(function(e){ toast(errMsg(e)); }); };
+$('btnPfBack').onclick=function(){ if(S.visit&&Object.keys(S.visit.photos).length&&!confirm('Foto yang sudah diambil akan hilang. Kembali?')) return; stopWatch(); S.visit=null; show('vPasang'); pasRender(); };
+$('btnPfSubmit').onclick=function(){ var v=S.visit; if(!v||v.mode!=='pasang') return; pValidate(); if($('btnPfSubmit').disabled) return;
+  $('btnPfSubmit').disabled=true;
+  var keep=v.hasil==='Terpasang'?['p1','p2','p3']:['pg'];
+  var p={pasangId:v.visitId,storeId:v.store.id,hasil:v.hasil,alasan:v.hasil==='Gagal'?v.alasan:'',catatan:$('pfCat').value.trim(),
+    gps:v.gps,capturedAt:Math.min.apply(null,keep.map(function(k){return v.photos[k].takenAt;})),device:navigator.userAgent.slice(0,180)};
+  var item={type:'pasang',visitId:v.visitId,kode:S.me.kode,storeId:v.store.id,storeName:v.store.n,opr:v.store.o,kota:v.store.k,payload:p,photos:{},uploaded:{},state:'pending',created:Date.now()};
+  keep.forEach(function(k){ item.photos[k]={data:v.photos[k].data,hash:v.photos[k].hash,ageSec:v.photos[k].ageSec}; });
+  qPut(item).then(function(){ stopWatch(); v.x.pending=true; S.visit=null; S.doneBack='pasang';
+    $('doneTitle').textContent='Hasil pasang tersimpan';
+    $('doneMsg').textContent=navigator.onLine?'Sedang dikirim ke server…':'Anda sedang offline. Data dikirim otomatis saat ada sinyal — jangan hapus data browser.';
+    $('btnDone').textContent='Kembali ke tugas pasang'; show('vDone'); updQueue(); syncQueue(); })
+  .catch(function(e){ $('btnPfSubmit').disabled=false; $('pfErr').textContent='Gagal menyimpan di HP: '+(e.message||e); }); };
+
+/* ---------- pemasangan: PIC ---------- */
+var PP={ d:null, f:'belum', cur:null, photos:{} };
+var PPF=[['belum','Belum ditugaskan'],['ditugaskan','Ditugaskan'],['menunggu','Menunggu verifikasi'],['gagal','Gagal'],['terpasang','Terpasang'],['batal','Dibatalkan'],['semua','Semua']];
+var PPST={belum:['Belum ditugaskan','b-lock'],ditugaskan:['Ditugaskan','b-me'],ditolak:['Ditolak, pasang ulang','b-no'],menunggu:['Menunggu verifikasi','b-wait'],
+  gagal:['Gagal pasang','b-no'],terpasang:['Terpasang','b-ok'],batal:['Dibatalkan','b-lock']};
+$('ppChips').innerHTML=PPF.map(function(f){return '<button class="chip" data-f="'+f[0]+'">'+f[1]+'</button>';}).join('');
+$('ppChips').addEventListener('click',function(e){ var f=e.target.getAttribute('data-f'); if(f){ PP.f=f; ppRender(); } });
+$('ppCari').oninput=function(){ ppRender(); };
+document.addEventListener('click',function(e){ var m=e.target.getAttribute&&e.target.closest('.picMode')&&e.target.getAttribute('data-m'); if(!m) return;
+  if(m==='pasang'){ show('vPicPasang'); ppLoad(); } else { show('vPic'); picRender(); } });
+$('btnPpRefresh').onclick=function(){ ppLoad().then(function(){ toast('Data diperbarui'); }); };
+$('btnPpLogout').onclick=function(){ $('btnPicLogout').onclick(); };
+$('btnPpdBack').onclick=function(){ show('vPicPasang'); ppRender(); };
+function ppLoad(){ return gs('apiPicPasangList',S.token).then(function(d){ PP.d=d; ppRender(); })
+  .catch(function(e){ var c=errCode(e); if(c==='SESI_HABIS'||c==='AKUN_NONAKTIF'||c==='AKSES'){ sessionExpired(); $('loginErr').textContent=errMsg(e); } else toast(errMsg(e)); }); }
+function ppMatch(x){ switch(PP.f){ case 'ditugaskan': return x.st==='ditugaskan'||x.st==='ditolak'; case 'semua': return true; default: return x.st===PP.f; } }
+function ppBadge(x){ var b=PPST[x.st]||[x.st,'']; return '<span class="badge '+b[1]+'">'+esc(b[0])+'</span>'; }
+function ppPemasangFor(o){ return (PP.d.pemasang||[]).filter(function(c){ return c.opr.indexOf('SEMUA')>=0||c.opr.indexOf(o)>=0; }); }
+function ppRender(){ if(!PP.d) return;
+  [].forEach.call($('ppChips').children,function(c){ c.classList.toggle('on',c.getAttribute('data-f')===PP.f); });
+  var q=$('ppCari').value.trim().toUpperCase();
+  var list=PP.d.items.filter(function(x){ return ppMatch(x)&&(!q||x.n.toUpperCase().indexOf(q)>=0||x.id.indexOf(q)===0||x.c.toUpperCase().indexOf(q)>=0||x.pmN.toUpperCase().indexOf(q)>=0); });
+  list.sort(function(a,b){ return (b.flag?1:0)-(a.flag?1:0)||a.c.localeCompare(b.c)||a.n.localeCompare(b.n); });
+  $('ppInfo').textContent=list.length+' toko'+(PP.f==='belum'?' · hanya toko Lolos PIC + desain disetujui klien':'');
+  var bulk=(PP.f==='belum'||PP.f==='gagal')&&list.length>0; $('ppBulk').classList.toggle('hidden',!bulk);
+  if(bulk){ var cur=$('ppBulkSel').value;
+    $('ppBulkSel').innerHTML='<option value="__CV__">Canvasser yang menawarkan (masing-masing)</option>'+(PP.d.pemasang||[]).map(function(c){
+      return '<option value="'+esc(c.kode)+'">'+esc(c.nama)+' · '+esc(c.kode)+' ('+esc(c.opr.join(', '))+(c.peran==='PEMASANG'?', pemasang':'')+')</option>'; }).join('');
+    if(cur) $('ppBulkSel').value=cur; }
+  PP.shown=list;
+  $('ppList').innerHTML=list.slice(0,200).map(function(x){
+    return '<div class="store"><div class="nm">'+esc(x.n)+ppBadge(x)+(x.siap?'':'<span class="badge b-wait">Spanduk belum diproduksi</span>')+(x.flag?'<span class="badge b-no">Tanda</span>':'')+'</div>'+
+      '<div class="ad">'+esc(x.id)+' · '+esc(x.c)+' · '+(x.pm?'pemasang <b>'+esc(x.pmN)+'</b>':'belum ada pemasang')+' · canvasser '+esc(x.byN)+'</div>'+
+      '<div class="acts"><button class="btn" data-pp="'+esc(x.id)+'">Buka</button></div></div>'; }).join('')||'<p class="muted center">Tidak ada toko di filter ini.</p>'; }
+$('ppList').addEventListener('click',function(e){ var id=e.target.getAttribute('data-pp'); if(id) ppOpen(id); });
+function ppAssign(ids,kode,errEl){ return gs('apiPicAssign',S.token,ids,kode).then(function(r){ if(r.skip&&r.skip.length) $(errEl).textContent='Dilewati: '+r.skip.join('; '); return r; }); }
+$('btnPpBulk').onclick=function(){ var sel=$('ppBulkSel').value, list=(PP.shown||[]).slice(0,200); if(!list.length) return; $('ppErr').textContent='';
+  var groups={};
+  if(sel==='__CV__') list.forEach(function(x){ (groups[x.by]=groups[x.by]||[]).push(x.id); }); else groups[sel]=list.map(function(x){return x.id;});
+  var keys=Object.keys(groups), nama=sel==='__CV__'?'canvasser masing-masing':$('ppBulkSel').selectedOptions[0].textContent;
+  if(!confirm('Tugaskan '+list.length+' toko ke '+nama+'?')) return;
+  $('btnPpBulk').disabled=true; var done=0, skip=[];
+  keys.reduce(function(ch,k){ return ch.then(function(){ return gs('apiPicAssign',S.token,groups[k],k).then(function(r){ done+=r.done; skip=skip.concat(r.skip||[]); })
+    .catch(function(e){ skip.push(groups[k].length+' toko ke '+k+': '+errMsg(e)); }); }); },Promise.resolve())
+  .then(function(){ toast(done+' toko ditugaskan'); if(skip.length) $('ppErr').textContent='Dilewati: '+skip.join('; '); return ppLoad(); })
+  .then(function(){ $('btnPpBulk').disabled=false; }); };
+function ppOpen(id){ var x=PP.d.items.find(function(t){return t.id===id;}); if(!x) return; PP.cur=x;
+  $('ppdName').textContent=x.n; $('ppdAddr').textContent=x.id+' · '+x.a+', '+x.c+' · '+x.o;
+  $('ppdStatus').innerHTML=ppBadge(x)+(x.cat?'<div class="muted" style="margin-top:4px">Catatan PIC: '+esc(x.cat)+'</div>':'')+
+    (x.alasan===PP.d.alasanTidakSetuju?'<div class="banner bad" style="margin:8px 0 0">Pemilik menyangkal kesediaan. Toko ini masuk daftar <b>Perlu dicek</b> di REKAP_FEE: telepon pemilik, lalu admin memutuskan fee canvassing.</div>':'');
+  var rows=[['Canvasser',x.byN+' ('+x.by+')'],['Nama di spanduk',x.banner],['Lebar toko',x.lebar?x.lebar+' m':'-'],['Status spanduk',x.sp||'belum diproduksi'],
+    ['Pemasang',x.pm?x.pmN+' ('+x.pm+')':'-'],['Ditugaskan',x.tt?x.tt+' oleh '+x.tBy:'-']];
+  if(x.hasil) rows=rows.concat([['Hasil',x.hasil],['Waktu pasang',x.tp||'-'],['Jarak GPS ke toko',(x.jarak===''?'-':x.jarak+' m')+' · akurasi '+(x.akurasi===''?'-':x.akurasi+' m')]]);
+  if(x.alasan) rows.push(['Alasan gagal',x.alasan]); if(x.catatan) rows.push(['Catatan pemasang',x.catatan]);
+  $('ppdKv').innerHTML=rows.map(function(r){return '<span class="muted">'+esc(r[0])+'</span><b>'+esc(r[1])+'</b>';}).join('');
+  $('ppdFlag').innerHTML=x.flag?'<div class="flag"><b>Perlu dicek:</b><br>'+x.flag.split(/;\s*/).map(function(f){ return '• '+esc(flagText(f)); }).join('<br>')+'</div>':'';
+  var canAssign=x.st!=='terpasang'&&x.st!=='menunggu'; $('ppdAssignCard').classList.toggle('hidden',!canAssign);
+  if(canAssign){ var list=ppPemasangFor(x.o), def=x.pm||x.by;
+    $('ppdSel').innerHTML=list.map(function(c){ return '<option value="'+esc(c.kode)+'">'+esc(c.nama)+' · '+esc(c.kode)+(c.kode===x.by?' (yang menawarkan)':'')+(c.peran==='PEMASANG'?' · pemasang':'')+'</option>'; }).join('')||'<option value="">Tidak ada pemasang untuk area '+esc(x.o)+'</option>';
+    if(list.some(function(c){return c.kode===def;})) $('ppdSel').value=def;
+    $('btnPpdAssign').textContent=x.pm?(x.st==='ditugaskan'||x.st==='ditolak'?'Ganti pemasang':'Tugaskan ulang'):'Tugaskan'; }
+  $('btnPpdCancel').classList.toggle('hidden',!(x.st==='belum'||x.st==='ditugaskan'||x.st==='ditolak'||x.st==='gagal'));
+  var K=[['p1','Hasil 1: depan'],['p2','Hasil 2: serong kanan'],['p3','Hasil 3: serong kiri'],['pg','Kondisi toko (gagal)']].filter(function(k){return x.ph[k[0]];});
+  $('ppdPhotoCard').classList.toggle('hidden',!K.length);
+  $('ppdPhotos').innerHTML=K.map(function(k){ return '<div class="ph" data-k="'+k[0]+'"><div class="ld">Memuat…</div><div>'+k[1]+'</div></div>'; }).join('');
+  $('ppdVerifCard').classList.toggle('hidden',x.st!=='menunggu');
+  $('ppdBtns').innerHTML=PP.d.verif.filter(function(v){return v!==PP.d.L.menunggu;}).map(function(v){ return '<button class="'+(v===PP.d.L.lolos?'btn':'btnNo')+'" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }).join('');
+  $('ppdCat').value=''; $('ppdErr').textContent='';
+  show('vPicPasangDetail');
+  K.reduce(function(ch,k){ return ch.then(function(){ return ppPhoto(x,k[0]); }); },Promise.resolve()); }
+function ppPhoto(x,k){ var key=x.id+'|'+x.pasangId+'|'+k, put=function(src){ var el=document.querySelector('#ppdPhotos [data-k="'+k+'"] .ld'); if(el&&PP.cur===x){ var im=new Image(); im.src=src; el.replaceWith(im); } };
+  if(PP.photos[key]){ put(PP.photos[key]); return Promise.resolve(); }
+  return gs('apiPicPhoto',S.token,x.id,k).then(function(r){ PP.photos[key]=r.data; put(r.data); })
+    .catch(function(e){ var el=document.querySelector('#ppdPhotos [data-k="'+k+'"] .ld'); if(el) el.textContent='Gagal memuat ('+errMsg(e)+')'; }); }
+$('ppdPhotos').addEventListener('click',function(e){ if(e.target.tagName==='IMG'){ $('zoom').innerHTML='<img src="'+e.target.src+'">'; $('zoom').classList.remove('hidden'); } });
+$('btnPpdAssign').onclick=function(){ var x=PP.cur, k=$('ppdSel').value; if(!x||!k) return; $('ppdErr').textContent=''; $('btnPpdAssign').disabled=true;
+  ppAssign([x.id],k,'ppdErr').then(function(r){ if(r.done) toast(x.n+' ditugaskan'); return ppLoad().then(function(){ if(r.done) ppOpen(x.id); }); })
+  .catch(function(e){ $('ppdErr').textContent=errMsg(e); }).then(function(){ $('btnPpdAssign').disabled=false; }); };
+$('ppdBtns').addEventListener('click',function(e){ var v=e.target.getAttribute('data-v'), x=PP.cur; if(!v||!x) return;
+  var cat=$('ppdCat').value.trim(); if(v!==PP.d.L.lolos&&!cat){ $('ppdErr').textContent='Tulis alasannya di catatan dulu.'; return; }
+  [].forEach.call($('ppdBtns').children,function(b){b.disabled=true;}); $('ppdErr').textContent='';
+  gs('apiPicVerifyPasang',S.token,x.id,v,cat,x.pasangId).then(function(){ toast(x.n+': '+v); return ppLoad(); }).then(function(){ show('vPicPasang'); ppRender(); })
+  .catch(function(e){ $('ppdErr').textContent=errMsg(e); }).then(function(){ [].forEach.call($('ppdBtns').children,function(b){b.disabled=false;}); }); });
+$('btnPpdCancel').onclick=function(){ var x=PP.cur; if(!x) return;
+  var why=prompt('Alasan membatalkan pemasangan '+x.n+'?'); if(!why||!why.trim()) return;
+  gs('apiPicCancelPasang',S.token,x.id,why.trim()).then(function(){ toast('Pemasangan dibatalkan'); return ppLoad(); }).then(function(){ show('vPicPasang'); ppRender(); })
+  .catch(function(e){ $('ppdErr').textContent=errMsg(e); }); };
+
 /* ---------- mulai ---------- */
 updNet();
 var sess=loadSession();
-if(sess&&sess.token&&sess.peran==='PIC'){ S.token=sess.token; S.me=sess; $('hdrUser').textContent='PIC · '+sess.nama; show('vPic'); picLoad(); }
+if(sess&&sess.token&&sess.peran==='PEMASANG'){ S.token=sess.token; S.me=sess; show('vPasang'); locate(); pasangLoad(false); updQueue(); }
+else if(sess&&sess.token&&sess.peran==='PIC'){ S.token=sess.token; S.me=sess; $('hdrUser').textContent='PIC · '+sess.nama; show('vPic'); picLoad(); }
 else if(sess&&sess.token){ S.token=sess.token; S.me=sess; $('hdrUser').textContent=sess.nama+' · '+sess.kode; show('vList'); locate(); loadStores(false); updQueue(); }
 else show('vLogin');
 })();
