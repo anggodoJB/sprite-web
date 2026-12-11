@@ -78,7 +78,7 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="80dda5d87c";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="79912928be";</script>
 </head>
 <body>
 <header>
@@ -377,7 +377,7 @@ function applyStores(d){
 }
 function applyPending(all){ // tampilkan hasil yang masih di antrean
   all.forEach(function(x){ if(x.kode!==S.me.kode||x.state==='rejected') return;
-    var s=S.stores.find(function(t){return t.id===x.storeId;}); if(s){ s.st=x.payload.statusToko; s.sj=x.payload.statusJoin; s.by=S.me.kode; s.byN=''; s.pending=true; s.vr=false; } }); }
+    var s=S.stores.find(function(t){return t.id===x.storeId;}); if(s){ s.st=x.payload.statusToko; s.sj=x.payload.statusJoin; s.by=S.me.kode; s.byN=''; s.pending=true; s.vr=false; s.lp=false; } }); }
 function fillKota(){
   var o=$('selOpr').value, cur=$('selKota').value, ks={};
   S.stores.forEach(function(s){ if(!o||s.o===o) ks[s.k]=(ks[s.k]||0)+1; });
@@ -385,7 +385,7 @@ function fillKota(){
   $('selKota').innerHTML='<option value="">Semua kota</option>'+keys.map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+' ('+ks[k]+')</option>';}).join('');
   if(keys.indexOf(cur)>=0) $('selKota').value=cur;
 }
-var FILTERS=[['semua','Semua'],['belum','Belum dikunjungi'],['menunggu','Menunggu konfirmasi'],['saya','Bersedia (saya)'],['ditolak','Ditolak PIC'],['tidak','Tidak bersedia / tutup']];
+var FILTERS=[['semua','Semua'],['belum','Belum dikunjungi'],['menunggu','Menunggu konfirmasi'],['saya','Bersedia (saya)'],['lolos','Lolos PIC'],['ditolak','Ditolak PIC'],['tidak','Tidak bersedia / tutup']];
 $('chips').innerHTML=FILTERS.map(function(f){return '<button class="chip" data-f="'+f[0]+'">'+f[1]+'</button>';}).join('');
 $('chips').addEventListener('click',function(e){ var f=e.target.getAttribute('data-f'); if(!f) return; S.filter=f; S.shown=60; renderList(); });
 $('selOpr').onchange=function(){ fillKota(); S.shown=60; renderList(); };
@@ -399,7 +399,8 @@ function isFinal(s){ var L=S.cfg.L||{}; return !!s.st && !s.vr && s.sj!==L.menun
 function badge(s){ var L=S.cfg.L||{};
   if(s.vr) return '<span class="badge b-no">Ditolak PIC · kunjungi ulang</span>';
   if(s.sj===L.bersedia && s.byN) return '<span class="badge b-lock">Sudah diambil '+esc(s.byN)+'</span>';
-  if(s.sj===L.bersedia) return '<span class="badge b-me">Bersedia'+(s.pending?' · belum terkirim':'')+'</span>';
+  if(s.sj===L.bersedia && s.lp && !s.pending) return '<span class="badge b-ok">Bersedia · Lolos PIC</span>';
+  if(s.sj===L.bersedia) return '<span class="badge b-me">Bersedia'+(s.pending?' · belum terkirim':' · menunggu PIC')+'</span>';
   if(s.sj===L.menunggu) return '<span class="badge b-wait">Menunggu'+(s.rv?' · '+esc(s.rv):'')+'</span>';
   if(s.sj===L.tidakBersedia) return '<span class="badge b-no">Tidak bersedia</span>';
   if(s.st) return '<span class="badge b-no">'+esc(s.st)+'</span>';
@@ -409,6 +410,7 @@ function matchFilter(s){ var L=S.cfg.L||{};
     case 'belum': return !s.st;
     case 'menunggu': return s.sj===L.menunggu;
     case 'saya': return s.sj===L.bersedia && !s.byN;
+    case 'lolos': return !!s.lp;
     case 'ditolak': return !!s.vr;
     case 'tidak': return s.sj===L.tidakBersedia || (s.st && s.st!==L.buka && s.sj!==L.menunggu);
     default: return true; } }
