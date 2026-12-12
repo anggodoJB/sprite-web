@@ -13,6 +13,11 @@
   header .t small { display:block; font-weight:400; opacity:.85; font-size:12px; }
   .pill { font-size:12px; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,.18); white-space:nowrap; }
   .pill.off { background:var(--r); }
+  .hbtn { display:flex; align-items:center; gap:5px; border:0; border-radius:999px; background:rgba(255,255,255,.18); color:#fff; font:inherit; font-size:13px; font-weight:600; padding:6px 11px; cursor:pointer; white-space:nowrap; }
+  .hbtn:active { background:rgba(255,255,255,.32); }
+  .hbtn svg { width:16px; height:16px; }
+  .hbtn.spin svg { animation:hspin .8s linear infinite; }
+  @keyframes hspin { to { transform:rotate(360deg); } }
   main { padding:12px; max-width:640px; margin:0 auto; }
   .card { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:14px; margin-bottom:12px; }
   h2 { font-size:18px; margin:0 0 10px; }
@@ -78,11 +83,12 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="2ed815ef19";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="a5839ed362";</script>
 </head>
 <body>
 <header>
   <div class="t">Sprite Banner 2027<small id="hdrUser"></small></div>
+  <button id="hdrRefresh" class="hbtn hidden" type="button" aria-label="Muat ulang data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Muat ulang</button>
   <span id="netPill" class="pill">Online</span>
   <span id="qPill" class="pill hidden"></span>
 </header>
@@ -399,7 +405,10 @@ function errCode(e){ var m=String((e&&e.message)||e||''); var k=m.match(/^(?:Err
 function errMsg(e){ var m=String((e&&e.message)||e||''); return m.replace(/^Error:\s*/,'').replace(/^[A-Z_]+:\s*/,''); }
 var PERMANENT={VALIDASI:1,TOKO_SUDAH_DIKLAIM:1,TOKO_SELESAI:1,KONFIGURASI:1,BUKAN_TUGAS:1};
 function toast(t){ var el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.add('hidden');},3500); }
-function show(v){ ['vLogin','vList','vVisit','vDone','vPic','vPicDetail','vPasang','vPasangForm','vPicPasang','vPicPasangDetail'].forEach(function(x){ $(x).classList.toggle('hidden',x!==v); }); window.scrollTo(0,0); }
+var HDR_REFRESH={vList:'btnRefresh',vPic:'btnPicRefresh',vPasang:'btnPasRefresh',vPicPasang:'btnPpRefresh'};
+function show(v){ ['vLogin','vList','vVisit','vDone','vPic','vPicDetail','vPasang','vPasangForm','vPicPasang','vPicPasangDetail'].forEach(function(x){ $(x).classList.toggle('hidden',x!==v); }); $('hdrRefresh').classList.toggle('hidden',!HDR_REFRESH[v]); window.scrollTo(0,0); }
+$('hdrRefresh').onclick=function(){ var b=this, v=Object.keys(HDR_REFRESH).filter(function(k){ return !$(k).classList.contains('hidden'); })[0]; if(!v||b.classList.contains('spin')) return;
+  b.classList.add('spin'); $(HDR_REFRESH[v]).click(); setTimeout(function(){ b.classList.remove('spin'); },1500); };
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function dist(a,b,c,d){ var R=6371000,p=Math.PI/180; var x=Math.pow(Math.sin((c-a)*p/2),2)+Math.cos(a*p)*Math.cos(c*p)*Math.pow(Math.sin((d-b)*p/2),2); return 2*R*Math.asin(Math.sqrt(x)); }
 function fmtDist(m){ return m==null?'':(m<1000? Math.round(m)+' m' : (m/1000).toFixed(m<10000?1:0)+' km'); }
