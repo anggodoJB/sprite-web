@@ -83,7 +83,7 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="a5839ed362";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="529677a1dc";</script>
 </head>
 <body>
 <header>
@@ -177,7 +177,8 @@
       <input id="inLebar" type="number" inputmode="decimal" step="0.1" min="0" placeholder="mis. 3.5">
       <div id="lebarWarn" class="banner warn hidden" style="margin-top:8px"></div>
       <label for="inBanner">Nama toko yang dicetak di spanduk</label>
-      <input id="inBanner" maxlength="60" placeholder="Tanyakan ke pemilik toko">
+      <input id="inBanner" maxlength="20" placeholder="Tanyakan ke pemilik toko">
+      <div class="muted" id="bannerCount" style="font-size:13px;margin-top:4px;text-align:right">0 / 20 karakter (termasuk spasi)</div>
       <label style="display:flex;gap:8px;align-items:flex-start;color:var(--tx)"><input type="checkbox" id="cbBanner" style="width:auto;margin-top:3px">Nama di atas sudah dibaca & disetujui pemilik toko</label>
       <label for="inPemilik">Nama pemilik</label>
       <input id="inPemilik" maxlength="80" autocomplete="off">
@@ -258,7 +259,7 @@
     <div class="muted">Untuk salah ketik nama spanduk, nama/HP pemilik, atau lebar toko. Foto, GPS, dan status tidak bisa dikoreksi.</div>
     <button class="btn3" id="btnKorOpen" style="width:100%;margin-top:8px">Koreksi data</button>
     <div id="korForm" class="hidden">
-      <label for="korBanner">Nama toko di spanduk</label><input id="korBanner" maxlength="60">
+      <label for="korBanner">Nama toko di spanduk (maks. <span id="korMax">20</span> karakter termasuk spasi)</label><input id="korBanner" maxlength="20">
       <label for="korPemilik">Nama pemilik</label><input id="korPemilik" maxlength="80">
       <label for="korHp">HP pemilik</label><input id="korHp" inputmode="tel" maxlength="20">
       <label for="korLebar">Lebar toko (meter)</label><input id="korLebar" type="number" inputmode="decimal" step="0.1" min="0">
@@ -469,7 +470,7 @@ function loadStores(force){
   }).catch(function(e){ var c=errCode(e); if(c==='SESI_HABIS'||c==='AKUN_NONAKTIF'){ sessionExpired(); $('loginErr').textContent=errMsg(e);} else if(cached) toast('Gagal memuat data terbaru, memakai data tersimpan'); else toast(errMsg(e)); });
 }
 function applyStores(d){
-  S.stores=d.stores; S.lists=d.lists; S.cfg=d.cfg; S.me.nama=d.me.nama;
+  S.stores=d.stores; S.lists=d.lists; S.cfg=d.cfg; S.me.nama=d.me.nama; $('inBanner').maxLength=bannerMax(); bannerCount();
   $('hdrUser').textContent=d.me.nama+' · '+d.me.kode;
   var oprs=[]; S.stores.forEach(function(s){ if(oprs.indexOf(s.o)<0) oprs.push(s.o); }); oprs.sort();
   $('oprWrap').classList.toggle('hidden',oprs.length<2);
@@ -629,7 +630,7 @@ function startVisit(s){
   S.visit={store:s,visitId:S.me.kode+'-'+uid(),startedAt:Date.now(),gps:null,photos:{},statusToko:'',statusJoin:''};
   $('vsName').textContent=s.n; $('vsAddr').textContent=s.id+' · '+s.a+', '+s.c;
   ['inLebar','inPemilik','inHp','inNote','inRevisit','inRevisit2'].forEach(function(i){ $(i).value=''; });
-  $('inBanner').value=''; $('cbBanner').checked=false; $('visitErr').textContent=''; $('secGps').classList.remove('ok');
+  $('inBanner').value=''; bannerCount(); $('cbBanner').checked=false; $('visitErr').textContent=''; $('secGps').classList.remove('ok');
   ['inRevisit','inRevisit2'].forEach(function(i){ $(i).min=todayISO(1); });
   gpsUi('Mencari sinyal GPS…','');
   shotSlot('shotSelfie','selfie','Selfie di depan toko (papan nama terlihat)',true);
@@ -658,6 +659,9 @@ $('inLebar').oninput=function(){ var L=S.cfg.L, w=parseFloat(this.value.replace(
     $('btnToTidak').onclick=function(){ pickJoin(L.tidakBersedia); $('selAlasan').value=L.alasanLebar; validate(); }; }
   validate(); };
 ['inBanner','inPemilik','inHp','inNote','inRevisit','inRevisit2','selAlasan','cbBanner'].forEach(function(i){ $(i).addEventListener('input',validate); $(i).addEventListener('change',validate); });
+function bannerMax(){ return (S.cfg&&S.cfg.maxBanner)||20; }
+function bannerCount(){ var n=$('inBanner').value.length, m=bannerMax(), el=$('bannerCount'); el.textContent=n+' / '+m+' karakter (termasuk spasi)'; el.style.color=n>m?'var(--r)':(n>=m-2?'#b26a00':''); }
+$('inBanner').addEventListener('input',bannerCount);
 
 function collect(){ var v=S.visit, L=S.cfg.L, miss=[];
   if(!v.gps) miss.push('GPS'); if(!v.photos.selfie) miss.push('selfie'); if(!v.statusToko) miss.push('status toko');
@@ -668,7 +672,7 @@ function collect(){ var v=S.visit, L=S.cfg.L, miss=[];
     if(v.statusJoin===L.bersedia){ var w=parseFloat($('inLebar').value.replace(',','.'));
       if(!(w>0)) miss.push('lebar toko'); else if(w<S.cfg.lebarMin) miss.push('lebar toko di bawah '+S.cfg.lebarMin+' m');
       p.lebar=w; p.namaBanner=$('inBanner').value.trim(); p.namaPemilik=$('inPemilik').value.trim(); p.hpPemilik=$('inHp').value.replace(/[^0-9+]/g,'');
-      if(!p.namaBanner) miss.push('nama spanduk'); if(!$('cbBanner').checked) miss.push('persetujuan nama spanduk');
+      if(!p.namaBanner) miss.push('nama spanduk'); else if(p.namaBanner.length>bannerMax()) miss.push('nama spanduk maks. '+bannerMax()+' karakter'); if(!$('cbBanner').checked) miss.push('persetujuan nama spanduk');
       if(!p.namaPemilik) miss.push('nama pemilik'); if(p.hpPemilik.length<9) miss.push('HP pemilik'); if(!v.photos.surat) miss.push('foto surat'); }
     if(v.statusJoin===L.tidakBersedia){ p.alasan=$('selAlasan').value; if(!p.alasan) miss.push('alasan');
       if(p.alasan===L.alasanLainnya && !p.note) miss.push('catatan');
@@ -813,7 +817,7 @@ $('btnPdWa').onclick=function(){ var x=P.cur; if(!x) return; var n=waNum(x.hp); 
   var t='Halo '+(x.pemilik?'Bapak/Ibu '+x.pemilik:'Bapak/Ibu')+', kami dari tim Sprite. Kami ingin mengonfirmasi kesediaan '+x.n+' untuk pemasangan spanduk Sprite yang ditawarkan oleh '+x.byN+' pada '+x.tv+'. Apakah benar Bapak/Ibu bersedia? Terima kasih.';
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank'); };
 $('btnKorOpen').onclick=function(){ var x=P.cur; if(!x) return;
-  $('korBanner').value=x.banner||''; $('korPemilik').value=x.pemilik||''; $('korHp').value=x.hp||''; $('korLebar').value=x.lebar===''||x.lebar==null?'':x.lebar; $('korAlasan').value=''; $('korErr').textContent='';
+  var km=(P.d&&P.d.maxBanner)||20; $('korBanner').maxLength=Math.max(km,(x.banner||'').length); $('korMax').textContent=km; $('korBanner').value=x.banner||''; $('korPemilik').value=x.pemilik||''; $('korHp').value=x.hp||''; $('korLebar').value=x.lebar===''||x.lebar==null?'':x.lebar; $('korAlasan').value=''; $('korErr').textContent='';
   $('korForm').classList.remove('hidden'); $('btnKorOpen').classList.add('hidden'); };
 $('btnKorCancel').onclick=function(){ $('korForm').classList.add('hidden'); $('btnKorOpen').classList.remove('hidden'); };
 $('btnKorSave').onclick=function(){ var x=P.cur; if(!x) return; var al=$('korAlasan').value.trim();
