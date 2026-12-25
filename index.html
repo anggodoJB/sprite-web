@@ -83,7 +83,7 @@
 <meta name="theme-color" content="#0a7a3a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="1b9c3c9f4b";</script>
+<script>window.CV_API_URL="https://script.google.com/macros/s/AKfycbwsE3s27cSHsiIpaykIbMzCH8Adj3wf7E-L8e4TOaYnCyIWqQuiT_nNUUlTYypxYMZ5Ow/exec";window.CV_VERSION="28e081f8d0";</script>
 </head>
 <body>
 <header>
@@ -112,8 +112,8 @@
 <!-- DAFTAR TOKO -->
 <section id="vList" class="hidden">
   <div id="locGate" class="card hidden">
-    <div class="banner bad" style="margin-bottom:8px"><b>Lokasi HP wajib dinyalakan</b></div>
-    <div id="locMsg" style="font-size:14px"></div>
+    <div class="banner bad" style="margin-bottom:8px"><b id="locTitle">Lokasi HP wajib dinyalakan</b></div>
+    <div id="locMsg" style="font-size:14px;line-height:1.5"></div>
     <div style="height:10px"></div>
     <button class="btn" id="btnLocRetry">Saya sudah menyalakan lokasi, cek lagi</button>
   </div>
@@ -580,10 +580,25 @@ function locBlocked(){ return S.loc==='denied'||S.loc==='off'; }
 function setLoc(st){ var was=locBlocked(); S.loc=st; var b=locBlocked();
   $('locGate').classList.toggle('hidden',!b); $('listCard').classList.toggle('hidden',b); $('storeList').classList.toggle('hidden',b);
   if(b){ $('btnMore').classList.add('hidden');
-    $('locMsg').innerHTML=st==='denied'
-      ? 'Izin lokasi untuk aplikasi ini <b>ditolak</b>.<br>1. Ketuk ikon di kiri alamat web (atau ⋮ ▸ Setelan ▸ Setelan situs ▸ Lokasi).<br>2. Pilih <b>Izinkan</b> untuk sprite.jayabhaya.co.id.<br>3. Tekan tombol di bawah.'
+    $('locTitle').textContent=st==='denied'?'Izin lokasi diperlukan':'Lokasi HP wajib dinyalakan';
+    $('locMsg').innerHTML=st==='denied' ? locDeniedMsg()
       : 'Lokasi / GPS di HP Anda <b>mati</b>.<br>1. Tarik layar dari atas.<br>2. Nyalakan <b>Lokasi</b>.<br>3. Tekan tombol di bawah.'; }
   else if(was && !$('vList').classList.contains('hidden')) renderList(); }
+/* GPS bisa menyala tapi izin lokasi untuk browser/situs ditolak. Dibuka dari ikon layar utama
+   tidak ada baris alamat, jadi langkahnya lewat aplikasi Chrome dan Setelan HP. */
+function isStandalone(){ try{ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){ return false; } }
+function locDeniedMsg(){
+  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if(ios) return 'GPS HP boleh sudah menyala, tapi <b>izin lokasi untuk aplikasi ini ditolak</b>.<br>'
+    +'<b>1.</b> Buka <b>Pengaturan</b> HP ▸ <b>Privasi & Keamanan</b> ▸ <b>Layanan Lokasi</b> ▸ <b>Safari</b> (atau Chrome) ▸ pilih <b>Saat Digunakan</b>, nyalakan <b>Lokasi Akurat</b>.<br>'
+    +'<b>2.</b> Buka lagi aplikasi ini, tekan tombol di bawah, lalu pilih <b>Izinkan</b>.';
+  var langkah='GPS HP boleh sudah menyala, tapi <b>izin lokasi untuk aplikasi ini ditolak</b>. Lakukan urut:<br>'
+    +'<b>1. Izin Chrome:</b> Setelan HP ▸ Aplikasi ▸ <b>Chrome</b> ▸ Izin ▸ <b>Lokasi</b> ▸ pilih <b>Izinkan hanya saat aplikasi digunakan</b>, nyalakan <b>Gunakan lokasi akurat</b>.<br>'
+    +'<b>2. Izin situs:</b> buka aplikasi <b>Chrome</b> ▸ ⋮ ▸ Setelan ▸ Setelan situs ▸ <b>Lokasi</b>. Pastikan sakelar atas menyala. Kalau <b>sprite.jayabhaya.co.id</b> ada di daftar Diblokir, ketuk lalu pilih <b>Izinkan</b>.<br>'
+    +'<b>3.</b> Tutup tombol/gelembung yang melayang di layar (mis. "Tanya ChatGPT", perekam layar, bubble chat), karena bisa membuat izin tertolak otomatis.<br>'
+    +'<b>4.</b> Kembali ke sini, tekan tombol di bawah. Kalau muncul pertanyaan izin, pilih <b>Izinkan</b>.';
+  if(!isStandalone()) langkah+='<br><span class="muted">Cara cepat di Chrome: ketuk ikon di kiri alamat web ▸ Izin ▸ Lokasi ▸ Izinkan (atau Setel ulang izin), lalu muat ulang.</span>';
+  return langkah; }
 $('btnLocRetry').onclick=function(){ $('locMsg').innerHTML='Mengecek lokasi…'; locate(); };
 setInterval(function(){ if(locBlocked()&&!$('vList').classList.contains('hidden')) locate(); },20000);
 document.addEventListener('visibilitychange',function(){ if(!document.hidden&&S.token&&!(S.me&&S.me.peran==='PIC')) locate(); });
@@ -593,7 +608,7 @@ function startWatch(){ stopWatch(); if(!navigator.geolocation){ gpsUi('HP ini ti
     var v=S.visit; if(!v) return; var c=p.coords;
     if(!v.gps || c.accuracy<=v.gps.acc || Date.now()-v.gps.ts>30000) v.gps={lat:c.latitude,lng:c.longitude,acc:Math.round(c.accuracy),ts:Date.now()};
     renderGps(); validate();
-  },function(err){ gpsUi(err.code===1?'Izin lokasi ditolak. Aktifkan lokasi untuk browser ini lalu muat ulang halaman.':'GPS belum didapat, pastikan lokasi HP aktif ('+err.message+')','bad'); },
+  },function(err){ gpsUi(err.code===1?'Izin lokasi untuk aplikasi ini ditolak (GPS saja tidak cukup). Kembali ke daftar toko untuk melihat langkah mengizinkan lokasi.':'GPS belum didapat, pastikan lokasi HP aktif ('+err.message+')','bad'); },
   {enableHighAccuracy:true,timeout:60000,maximumAge:0}); }
 function stopWatch(){ if(watchId!=null){ navigator.geolocation.clearWatch(watchId); watchId=null; } }
 function gpsUi(t,cls){ var el=$(S.visit&&S.visit.mode==='pasang'?'pgGps':'gpsInfo'); el.textContent=t; el.className='gps '+(cls||''); }
